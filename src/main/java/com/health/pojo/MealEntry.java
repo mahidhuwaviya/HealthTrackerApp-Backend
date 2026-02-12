@@ -1,0 +1,145 @@
+package com.health.pojo;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.health.pojo.enums.MealType;
+
+
+@Entity
+public class MealEntry {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long mealEntryId;
+
+    @Column(nullable = false)
+    private String foodName;
+
+    @Column(nullable = false)
+    private Double calories;
+    private Double protein;
+    private Double carbs;
+    private Double fats;
+    private Double Quantity;
+
+    @Enumerated(EnumType.STRING)
+    private MealType type;
+
+    // The exact time they logged it
+    private LocalDateTime entryTime;
+
+    @ManyToOne
+    @JoinColumn(name = "daily_log_id", nullable = false)
+    @JsonIgnore
+    private DailyMealLogs dailyLog;
+
+    @PrePersist
+    protected void onCreate() {
+        this.entryTime = LocalDateTime.now();
+    }
+
+	public MealEntry() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+
+
+	public MealEntry(Long mealEntryId, String foodName, Double calories, Double protein, Double carbs, Double fats,
+			Double quantity, MealType type, LocalDateTime entryTime, DailyMealLogs dailyLog) {
+		super();
+		this.mealEntryId = mealEntryId;
+		this.foodName = foodName;
+		this.calories = calories;
+		this.protein = protein;
+		this.carbs = carbs;
+		this.fats = fats;
+		this.Quantity = quantity;
+		this.type = type;
+		this.entryTime = entryTime;
+		this.dailyLog = dailyLog;
+	}
+
+	public Long getMealEntryId() {
+		return mealEntryId;
+	}
+
+	public void setMealEntryId(Long mealEntryId) {
+		this.mealEntryId = mealEntryId;
+	}
+
+	public String getFoodName() {
+		return foodName;
+	}
+
+	public void setFoodName(String foodName) {
+		this.foodName = foodName;
+	}
+
+	public Double getCalories() {
+		return calories;
+	}
+
+	public void setCalories(Double calories) {
+		this.calories = calories;
+	}
+
+	public Double getProtein() {
+		return protein;
+	}
+
+	public void setProtein(Double protein) {
+		this.protein = protein;
+	}
+
+	public Double getCarbs() {
+		return carbs;
+	}
+
+	public void setCarbs(Double carbs) {
+		this.carbs = carbs;
+	}
+
+	public Double getFats() {
+		return fats;
+	}
+
+	public void setFats(Double fats) {
+		this.fats = fats;
+	}
+
+	public MealType getType() {
+		return type;
+	}
+
+	public void setType(MealType type) {
+		this.type = type;
+	}
+
+	public LocalDateTime getEntryTime() {
+		return entryTime;
+	}
+
+	public void setEntryTime(LocalDateTime entryTime) {
+		this.entryTime = entryTime;
+	}
+
+	public DailyMealLogs getDailyLog() {
+		return dailyLog;
+	}
+
+	public void setDailyLog(DailyMealLogs dailyLog) {
+		this.dailyLog = dailyLog;
+	}
+
+	public Double getQuantity() {
+		return Quantity;
+	}
+
+	public void setQuantity(Double quantity) {
+		Quantity = quantity;
+	}
+
+
+}

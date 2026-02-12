@@ -1,0 +1,54 @@
+package com.health.controller;
+
+import java.security.Principal;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.health.daoImpl.WorkoutSessionDaoImpl;
+import com.health.dto.WorkoutRequestDTO;
+import com.health.pojo.WorkoutSession;
+import com.health.services.ExerciseApiServices;
+
+
+@RestController
+@RequestMapping("/api/workouts")
+public class WorkoutController {
+	
+	@Autowired
+    private WorkoutSessionDaoImpl workoutSessionDaoImpl ;
+	
+	@Autowired
+	private ExerciseApiServices exerciseApiServices;
+	
+	@GetMapping("/search")
+	public ResponseEntity<?> searchExercise(@RequestParam String name){
+		try {
+			return ResponseEntity.ok(exerciseApiServices.searchExercises(name));
+		} catch (Exception e) {
+			return ResponseEntity.status(500).body("Error fetching exercises: " + e.getMessage());	
+			}
+	}
+	
+	
+	@PostMapping("/logExercise")
+    public ResponseEntity<?> logWorkout(@RequestBody WorkoutRequestDTO session,Principal principal,HttpStatus httpStatus) throws Exception {
+
+		try {
+			WorkoutSession workoutSession = workoutSessionDaoImpl.addWorkout(principal.getName(),session);
+	        return ResponseEntity.ok(workoutSession);
+		} catch (Exception e) {
+			e.printStackTrace();
+		   return ResponseEntity.status(httpStatus.INTERNAL_SERVER_ERROR).body("Exception Occured");
+
+		}
+    }
+
+}
