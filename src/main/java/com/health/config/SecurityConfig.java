@@ -81,6 +81,7 @@ public class SecurityConfig {
         
         
         .oauth2Login(oauth2 -> oauth2
+        		.defaultSuccessUrl("http://localhost:5000/dashboard",true)
         	    .authorizationEndpoint(auth -> auth
         	        .authorizationRequestRepository(cookieAuthRepo)
         	    )
