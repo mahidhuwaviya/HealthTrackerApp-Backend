@@ -6,6 +6,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -19,7 +20,12 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     @Autowired
     @Lazy
     private UserInfoDaoImpl userDaoImpl;
-
+    
+    
+    @Value("${app.oauth2.success.redirect.url}")
+    private String successRedirectUrl;
+    
+    
    @Override
    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, 
                                     Authentication authentication) throws IOException, ServletException {
@@ -34,7 +40,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         // 2. SET THE SECURE COOKIE (Instead of putting it in the URL)
         Cookie jwtCookie = new Cookie("accessToken", token);
         jwtCookie.setHttpOnly(true);
-        jwtCookie.setSecure(false); // Set to true in production with HTTPS
+        jwtCookie.setSecure(true); // Set to true in production with HTTPS
         jwtCookie.setPath("/");
         jwtCookie.setMaxAge(24 * 60 * 60); // 1 day
         response.addCookie(jwtCookie);
@@ -46,9 +52,9 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         response.addCookie(oauthCookie);
 
         // 4. Redirect to dashboard WITHOUT the token in the URL
-        response.sendRedirect("http://localhost:5000/dashboard");
+        response.sendRedirect(successRedirectUrl+"/dashboard");
     } catch (Exception e) {
-        response.sendRedirect("http://localhost:5000/login?error=oauth_failed");
+        response.sendRedirect(successRedirectUrl+"/login?error=oauth_failed");
     }
 }
 }
