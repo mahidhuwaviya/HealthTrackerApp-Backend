@@ -70,18 +70,16 @@ public class SecurityConfig {
             )
         .authorizeHttpRequests(request -> request
                 .requestMatchers(
-                		"/api/**",
-                        "/api/userInfo",
                         "/api/auth/**",
                         "/oauth2/**",
                         "/login/oauth2/**"
                 )
                 .permitAll()
+                .requestMatchers("/api/**").authenticated() // Protect all other API data
                 .anyRequest().authenticated())
         
         
         .oauth2Login(oauth2 -> oauth2
-        		.defaultSuccessUrl("http://localhost:5000/dashboard",true)
         	    .authorizationEndpoint(auth -> auth
         	        .authorizationRequestRepository(cookieAuthRepo)
         	    )
@@ -149,7 +147,7 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5000","https://health-tracker-app-frontend.vercel.app/")); // No wildcards!
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5000","https://health-tracker-app-frontend.vercel.app")); // No wildcards!
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true); // Required for sessions/cookies
