@@ -22,6 +22,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 
@@ -97,12 +98,14 @@ public class UserProfileData {
     @JsonProperty("workoutEnv")
     @ElementCollection(targetClass = ExerciseType.class,fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
+    @OrderColumn(name = "list_index")
     private List<ExerciseType> exerciseTypes;
     
     @JsonIgnore
     @JsonProperty("dietary")
     @ElementCollection(targetClass = DietaryPreference.class,fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
+    @OrderColumn(name = "list_index")
     private List<DietaryPreference> dietaryPreferences;
 
     
@@ -111,6 +114,7 @@ public class UserProfileData {
     @JsonProperty("conditions")
     @ElementCollection(targetClass = HealthCondition.class,fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
+    @OrderColumn(name = "list_index")
     private List<HealthCondition> healthConditions;
 
     @Column(nullable = false)
