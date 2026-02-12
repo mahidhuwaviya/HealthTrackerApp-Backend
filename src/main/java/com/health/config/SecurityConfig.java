@@ -7,7 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -98,15 +100,16 @@ public class SecurityConfig {
                 SecurityContextHolder.clearContext();
             })
             .logoutSuccessHandler((request, response, authentication) -> {
-            	Cookie cookie = new Cookie("accessToken", null);
-                cookie.setPath("/");
-                cookie.setHttpOnly(true);
-                cookie.setMaxAge(0); // Expire immediately
-                response.addCookie(cookie);
-                
-                response.setStatus(HttpServletResponse.SC_OK);
-                response.getWriter().write("{\"message\": \"Logged out successfully\"}");
-            })
+            	ResponseCookie cookie = ResponseCookie.from("accessToken", "")
+            	        .path("/")
+            	        .httpOnly(true)
+            	        .secure(true)    // Required for production
+            	        .sameSite("None") // MUST match your Login Success Handler
+            	        .maxAge(0)        // Deletes the cookie
+            	        .build();
+            	    
+            	    response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+            	    response.setStatus(HttpServletResponse.SC_OK); })
         )
         .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
         .build();
