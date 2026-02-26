@@ -7,7 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -56,20 +56,32 @@ public class MealsController {
 	}
 	
 	
-    @GetMapping("/mealLogSummary")
-    public ResponseEntity<?> getMealHistory (
-            Principal principal,
-            @RequestParam(value = "period", defaultValue = "TODAY") String period,
-            @RequestParam(value = "startDate", required = false) String startDate,
-            @RequestParam(value = "endDate", required = false) String endDate) throws Exception {
-    	try {
-			Map<String, Object> historyData=mealsDaoImpl.getMealHistory(principal.getName(), period, startDate, endDate);
-			return ResponseEntity.ok(historyData);
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error fetching data"+ e.getMessage());
+//    @GetMapping("/mealLogSummary")
+//    public ResponseEntity<?> getMealHistory (
+//            Principal principal,
+//            @RequestParam(value = "period", defaultValue = "TODAY") String period,
+//            @RequestParam(value = "startDate", required = false) String startDate,
+//            @RequestParam(value = "endDate", required = false) String endDate) throws Exception {
+//    	try {
+//			Map<String, Object> historyData=mealsDaoImpl.getMealHistory(principal.getName(), period, startDate, endDate);
+//			return ResponseEntity.ok(historyData);
+//		} catch (Exception e) {
+//			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error fetching data"+ e.getMessage());
+//		}
+//    }
+//    
+	
+	@DeleteMapping("/logMealDelete")
+	public ResponseEntity<?> logMealDelete(@RequestBody MealRequestDTO entryMeal, Principal principal) throws Exception{
+
+		Boolean isUpdateLog= mealsDaoImpl.MealLoggingDelete(principal.getName(), entryMeal);
+//		System.out.println(updateLog+"last");
+		if(isUpdateLog) {
+			return ResponseEntity.ok("deleted");
+		}else {
+			return ResponseEntity.internalServerError().body("no idea what happened here");
 		}
-    }
-    
+	}
     
 
 

@@ -5,6 +5,7 @@ import java.security.Principal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,10 +23,28 @@ public class WaterController {
 	@PostMapping("/waterLog")
 	public ResponseEntity<?> waterLog(@RequestBody WaterLogRequestDTO waterLogRequestDTO,Principal principal){
 		try {
-			
+			System.out.println("-----------------wate"+waterLogRequestDTO);
 			Boolean isWaterLogged= daoImpl.addWater(principal.getName(), waterLogRequestDTO);
 			if(isWaterLogged) {
 				return ResponseEntity.ok("logged data");
+			}
+			return ResponseEntity.badRequest().body("nope");
+
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Exception occurred: " + e.getMessage());		}
+	}
+	
+	@DeleteMapping("/waterLog/delete")
+	public ResponseEntity<?> waterLogDelete(@RequestBody WaterLogRequestDTO waterLogRequestDTO,Principal principal){
+		try {
+			System.out.println("-----------------wate"+waterLogRequestDTO);
+			Boolean isWaterLogged= daoImpl.deleteWater(principal.getName(), waterLogRequestDTO);
+			if(isWaterLogged) {
+				return ResponseEntity.ok("deleted data");
 			}
 			return ResponseEntity.badRequest().body("nope");
 

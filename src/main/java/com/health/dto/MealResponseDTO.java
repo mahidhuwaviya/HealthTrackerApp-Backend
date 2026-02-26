@@ -58,5 +58,11 @@ public class MealResponseDTO {
 	 public void setTodaysMeals(List<MealEntry> todaysMeals) {
 		 this.todaysMeals = todaysMeals;
 	 }
+	 @Override
+	 public String toString() {
+		return "MealResponseDTO [logDate=" + logDate + ", totalDailyCalories=" + totalDailyCalories
+				+ ", totalDailyProtein=" + totalDailyProtein + ", totalDailyCarbs=" + totalDailyCarbs
+				+ ", totalDailyFats=" + totalDailyFats + ", todaysMeals=" + todaysMeals + "]";
+	 }
 	 
 }

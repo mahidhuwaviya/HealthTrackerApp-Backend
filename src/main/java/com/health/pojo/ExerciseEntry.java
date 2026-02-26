@@ -20,7 +20,7 @@ public class ExerciseEntry {
     private Long id;
     private String workoutType;
     
-    private LocalDateTime entryTime;
+    private LocalDateTime logTime;
 
 
     private String exerciseName;
@@ -53,9 +53,12 @@ public class ExerciseEntry {
 
 
 
-    @PrePersist
+    public LocalDateTime getLogTime() {
+		return logTime;
+	}
+	@PrePersist
     protected void onCreate() {
-        this.entryTime = LocalDateTime.now();
+        this.logTime = LocalDateTime.now();
     }
 
 

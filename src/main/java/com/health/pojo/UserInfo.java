@@ -12,6 +12,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 
 @Entity
 public class UserInfo {
@@ -38,15 +39,20 @@ public class UserInfo {
 	private LocalDateTime createdAt;
 
 	
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
+
 	
-	
-	public UserInfo(String userName, String userEmail, String userPasswordHash, String role, LocalDateTime createdAt) {
+	public UserInfo(String userName, String userEmail, String userPasswordHash, String role) {
 		super();
 		this.userName = userName;
 		this.userEmail = userEmail;
 		this.userPasswordHash = userPasswordHash;
 		this.role = role;
-		this.createdAt = createdAt;
+		
 	}
 
 
@@ -100,9 +106,7 @@ public class UserInfo {
 		return createdAt;
 	}
 
-	public void setCreatedAt(LocalDateTime createdAt) {
-		this.createdAt = createdAt;
-	}
+	
 
 	@Override
 	public String toString() {

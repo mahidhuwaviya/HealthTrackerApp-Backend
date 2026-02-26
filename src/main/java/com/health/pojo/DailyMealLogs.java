@@ -71,7 +71,7 @@ public class DailyMealLogs {
 
 	public DailyMealLogs(LocalDate logDate, UserProfileData userProfile) {
 		super();
-		this.logDate = logDate;
+		this.logDate = LocalDate.now();
 		this.userProfile = userProfile;
 	}
 
@@ -127,7 +127,7 @@ public class DailyMealLogs {
 	}
 
 	public void setLogDate(LocalDate logDate) {
-		this.logDate = logDate;
+		this.logDate = LocalDate.now();
 	}
 
 	public UserProfileData getUserProfile() {

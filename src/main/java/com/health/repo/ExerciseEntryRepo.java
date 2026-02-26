@@ -14,7 +14,10 @@ public interface ExerciseEntryRepo extends JpaRepository<ExerciseEntry, Long> {
 	
 	@Query("SELECT e FROM ExerciseEntry e " +
 		       "WHERE e.workoutSession.userProfile.user.userEmail = :email " +
-		       "AND e.workoutSession.startTime = :date")
-		List<ExerciseEntry> findExercises(@Param("email") String email, @Param("date") LocalDate logDate);
-
+		       "AND e.workoutSession.logDate BETWEEN :startDate AND :endDate")
+		List<ExerciseEntry> findExercisesInRange(
+		    @Param("email") String email, 
+		    @Param("startDate") LocalDate startDate, 
+		    @Param("endDate") LocalDate endDate
+		);
 }

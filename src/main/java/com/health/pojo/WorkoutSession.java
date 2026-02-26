@@ -24,7 +24,7 @@ public class WorkoutSession {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(nullable = false)
-    private LocalDate startTime; 
+    private LocalDate logDate; 
 //    private LocalDate startTime;
     private Double totalCaloriesBurned; // You can manually enter this or calculate it
     private Double totalHrsWorkoutToday;
@@ -39,7 +39,7 @@ public class WorkoutSession {
 
     @PrePersist
     protected void onCreate() {
-        this.startTime = LocalDate.now();
+        this.logDate = LocalDate.now();
     }
     
     
@@ -56,7 +56,6 @@ public class WorkoutSession {
 
 	public WorkoutSession(LocalDate startTime, UserProfileData userProfile) {
 		super();
-		this.startTime = startTime;
 		this.userProfile = userProfile;
 	}
 
@@ -66,7 +65,6 @@ public class WorkoutSession {
 	public WorkoutSession(LocalDate startTime, Double totalCaloriesBurned, Double totalHrsWorkoutToday,
 			Double totalMinsWorkoutToday, UserProfileData userProfile, List<ExerciseEntry> exercises) {
 		super();
-		this.startTime = startTime;
 		this.totalCaloriesBurned = totalCaloriesBurned;
 		this.totalHrsWorkoutToday = totalHrsWorkoutToday;
 		this.totalMinsWorkoutToday = totalMinsWorkoutToday;
@@ -128,6 +126,13 @@ public class WorkoutSession {
 
 
 
+	public LocalDate getLogDate() {
+		return logDate;
+	}
+
+
+
+
 	public void addExercise(ExerciseEntry entry) {
 	    this.exercises.add(entry);
 	    entry.setWorkoutSession(this); // Very important for JPA to save the foreign key!
@@ -140,15 +145,7 @@ public class WorkoutSession {
 
 
 
-	public LocalDate getStartTime() {
-		return startTime;
-	}
-
-
-
-	public void setStartTime(LocalDate startTime) {
-		this.startTime = startTime;
-	}
+	
 
 
 
@@ -190,7 +187,7 @@ public class WorkoutSession {
 
 	@Override
 	public String toString() {
-		return "WorkoutSession [id=" + id + ", startTime=" + startTime + ", totalCaloriesBurned=" + totalCaloriesBurned
+		return "WorkoutSession [id=" + id + ", logDate=" + logDate + ", totalCaloriesBurned=" + totalCaloriesBurned
 				+ ", userProfile=" + "user" + ", exercises=" + exercises + "]";
 	}
     

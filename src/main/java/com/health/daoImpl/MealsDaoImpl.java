@@ -1,11 +1,12 @@
 package com.health.daoImpl;
 
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.time.DayOfWeek;
-import java.time.temporal.ChronoUnit;
+//
+//import java.util.HashMap;
+//import java.util.Map;
+//import java.time.DayOfWeek;
+//import java.time.temporal.ChronoUnit;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -95,61 +96,72 @@ public class MealsDaoImpl implements MealsDao {
 	
 	
 
+//	@Override
+//	public Map<String, Object> getMealHistory(String email,String period, String startDateStr, String endDateStr) throws Exception {
+//		try {
+//	        UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
+//	            .orElseThrow(() -> new RuntimeException("Profile not found"));
+//
+//	        // Calculate the date range
+//	        LocalDate today =LocalDate.now();
+//	        LocalDate endDate = today;
+//	        LocalDate startDate=today;// = endDate.minusDays(daysBack);
+//
+//	        switch(period.toUpperCase()) {
+//	        	
+//		        case "TODAY":
+//		        	startDate = today;
+//		        	break;
+//		        
+//			 	case "WEEK":
+//		        	startDate = today.with(DayOfWeek.MONDAY);
+//		        	break;
+//		        
+//				case "MONTH":
+//		        	startDate = today.withDayOfMonth(1);
+//		        	break;
+//		         case "CUSTOM":
+//		        	startDate = LocalDate.parse(startDateStr);
+//		        	endDate=LocalDate.parse(endDateStr);
+//		        	if(ChronoUnit.MONTHS.between(startDate, endDate) > 2) {
+//		        		 throw new IllegalAccessError("Date Range Cannot exceed 2 months.");
+//		        	}
+//		        	break;
+//		         default:
+//		        	 startDate=today;
+//	        
+//	        }
+//	        
+//	        // Fetch the list of daily logs
+//	        List<DailyMealLogs> history = dailyMealRepo
+//	            .findByUserProfileAndLogDateBetweenOrderByLogDateAsc(profile, startDate, endDate);
+//
+//	        // We return a Map so the frontend knows the "Target" to draw the goal line on the chart
+//	        Map<String, Object> response = new HashMap<>();
+//	        response.put("history", history);
+//	        response.put("dailyTargetCalories", profile.getTargetWeightKg()); // Or your calorie target field
+//	        response.put("period", period);
+//         
+//	        return response;
+//
+//	    } catch (Exception e) {
+//	        e.printStackTrace();
+//	        throw new Exception("exception occured"+ e.getMessage());
+//	    }
+//	}
+	
+	
 	@Override
-	public Map<String, Object> getMealHistory(String email,String period, String startDateStr, String endDateStr) throws Exception {
-		try {
-	        UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
-	            .orElseThrow(() -> new RuntimeException("Profile not found"));
+	public Boolean MealLoggingDelete(String userEmail, MealRequestDTO request) throws Exception {
+		LocalDate logDate= LocalDate.parse(request.getDate());
 
-	        // Calculate the date range
-	        LocalDate today =LocalDate.now();
-	        LocalDate endDate = today;
-	        LocalDate startDate=today;// = endDate.minusDays(daysBack);
-
-	        switch(period.toUpperCase()) {
-	        	
-		        case "TODAY":
-		        	startDate = today;
-		        	break;
-		        
-			 	case "WEEK":
-		        	startDate = today.with(DayOfWeek.MONDAY);
-		        	break;
-		        
-				case "MONTH":
-		        	startDate = today.withDayOfMonth(1);
-		        	break;
-		         case "CUSTOM":
-		        	startDate = LocalDate.parse(startDateStr);
-		        	endDate=LocalDate.parse(endDateStr);
-		        	if(ChronoUnit.MONTHS.between(startDate, endDate) > 2) {
-		        		 throw new IllegalAccessError("Date Range Cannot exceed 2 months.");
-		        	}
-		        	break;
-		         default:
-		        	 startDate=today;
-	        
-	        }
-	        
-	        // Fetch the list of daily logs
-	        List<DailyMealLogs> history = dailyMealRepo
-	            .findByUserProfileAndLogDateBetweenOrderByLogDateAsc(profile, startDate, endDate);
-
-	        // We return a Map so the frontend knows the "Target" to draw the goal line on the chart
-	        Map<String, Object> response = new HashMap<>();
-	        response.put("history", history);
-	        response.put("dailyTargetCalories", profile.getTargetWeightKg()); // Or your calorie target field
-	        response.put("period", period);
-         
-	        return response;
-
-	    } catch (Exception e) {
-	        e.printStackTrace();
-	        throw new Exception("exception occured"+ e.getMessage());
-	    }
+		DailyMealLogs dailyMealLogs= dailyMealRepo.findByUserProfile_User_UserEmailAndLogDate(userEmail, logDate)
+				.orElseThrow(()-> new RuntimeException("User Profile not Found"));;
+				return null;
 	}
-	
-	
+
+
+
 	private Double getNutrientValue(List<FoodNutrient> nutrients, String nutrientName) {
 		return nutrients.stream()
 				.filter(n->{

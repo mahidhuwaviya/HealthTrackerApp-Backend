@@ -1,13 +1,10 @@
 package com.health.daoImpl;
 
+
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,12 +27,12 @@ public class WaterLogsDaoImpl implements WaterLogsDao {
 	@Transactional
 	@Override
 	public Boolean addWater(String email, WaterLogRequestDTO request) throws Exception {
-		System.out.println(email+"djdgkhg");
+//		System.out.println(email+"djdgkhg");
 		
 		
 		UserProfileData user= userProfileDataRepo.findByUser_UserEmail(email)
 	            .orElseThrow(() -> new RuntimeException("Profile not found"));
-		
+		System.out.println("user================"+user);
 		 double amountInMl = request.getAmount();
 	        if ("oz".equalsIgnoreCase(request.getUnit())) {
 	            amountInMl = request.getAmount() * 29.5735; 
@@ -49,6 +46,25 @@ public class WaterLogsDaoImpl implements WaterLogsDao {
 	        
 	        return true;
 	    
+	}
+	
+	@Transactional
+	@Override
+	public Boolean deleteWater(String email, WaterLogRequestDTO requestDTO) throws Exception {
+		UserProfileData profile= userProfileDataRepo.findByUser_UserEmail(email)
+	            .orElseThrow(() -> new RuntimeException("Profile not found"));
+		
+		 double amt = requestDTO.getAmount();
+	        if ("oz".equalsIgnoreCase(requestDTO.getUnit())) {
+	        	amt = requestDTO.getAmount() * 29.5735; 
+	        }
+			LocalDate date= LocalDate.parse(requestDTO.getDate());
+
+	        
+	        wateLogsRepo.deleteSpecificLog(profile, date, amt);
+	        return true;
+	    
+	
 	}
 
 }

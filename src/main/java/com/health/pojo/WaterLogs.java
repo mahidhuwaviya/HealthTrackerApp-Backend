@@ -3,6 +3,9 @@ package com.health.pojo;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
@@ -15,8 +18,10 @@ public class WaterLogs {
     @Column(nullable = false)
     private Double amountMl; // e.g., 250.0
     @Column(nullable = false)
-    private LocalDate loggedAt;
-
+    private LocalDate logDate;
+    @Column(nullable = false)
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime logTime;
     @ManyToOne
     @JoinColumn(name = "profile_id", nullable = false)
     @JsonIgnore
@@ -24,7 +29,8 @@ public class WaterLogs {
 
     @PrePersist
     protected void onCreate() {
-        this.loggedAt = LocalDate.now();
+        this.logDate = LocalDate.now();
+        this.logTime= LocalDateTime.now();
     }
     
     
@@ -37,10 +43,10 @@ public class WaterLogs {
 	
 
 
-	public WaterLogs(Double amountMl, LocalDate loggedAt, UserProfileData userProfile) {
+	public WaterLogs(Double amountMl, UserProfileData userProfile) {
 		super();
 		this.amountMl = amountMl;
-		this.loggedAt = loggedAt;
+		
 		this.userProfile = userProfile;
 	}
 
@@ -58,13 +64,13 @@ public class WaterLogs {
 		this.amountMl = amountMl;
 	}
 
-	public LocalDate getLoggedAt() {
-		return loggedAt;
+
+
+	public LocalDate getLogDate() {
+		return logDate;
 	}
 
-	public void setLoggedAt(LocalDate loggedAt) {
-		this.loggedAt = loggedAt;
-	}
+
 
 	public UserProfileData getUserProfile() {
 		return userProfile;
@@ -74,11 +80,14 @@ public class WaterLogs {
 		this.userProfile = userProfile;
 	}
 
+
+
 	@Override
 	public String toString() {
-		return "WaterLogs [waterLogId=" + waterLogId + ", amountMl=" + amountMl + ", loggedAt=" + loggedAt
-				+ ", userProfile=" + "user" + "]";
+		return "WaterLogs [waterLogId=" + waterLogId + ", amountMl=" + amountMl + ", logDate=" + logDate + ", logTime="
+				+ logTime + ", userProfile=" + userProfile + "]";
 	}
+
     
     
 }

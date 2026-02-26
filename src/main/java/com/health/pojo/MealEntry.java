@@ -28,7 +28,7 @@ public class MealEntry {
     private MealType type;
 
     // The exact time they logged it
-    private LocalDateTime entryTime;
+    private LocalDateTime logTime;
 
     @ManyToOne
     @JoinColumn(name = "daily_log_id", nullable = false)
@@ -37,7 +37,7 @@ public class MealEntry {
 
     @PrePersist
     protected void onCreate() {
-        this.entryTime = LocalDateTime.now();
+        this.logTime = LocalDateTime.now();
     }
 
 	public MealEntry() {
@@ -47,7 +47,7 @@ public class MealEntry {
 
 
 	public MealEntry(Long mealEntryId, String foodName, Double calories, Double protein, Double carbs, Double fats,
-			Double quantity, MealType type, LocalDateTime entryTime, DailyMealLogs dailyLog) {
+			Double quantity, MealType type, DailyMealLogs dailyLog) {
 		super();
 		this.mealEntryId = mealEntryId;
 		this.foodName = foodName;
@@ -57,7 +57,7 @@ public class MealEntry {
 		this.fats = fats;
 		this.Quantity = quantity;
 		this.type = type;
-		this.entryTime = entryTime;
+		
 		this.dailyLog = dailyLog;
 	}
 
@@ -117,12 +117,9 @@ public class MealEntry {
 		this.type = type;
 	}
 
-	public LocalDateTime getEntryTime() {
-		return entryTime;
-	}
-
-	public void setEntryTime(LocalDateTime entryTime) {
-		this.entryTime = entryTime;
+	
+	public LocalDateTime getLogTime() {
+		return logTime;
 	}
 
 	public DailyMealLogs getDailyLog() {
@@ -139,6 +136,13 @@ public class MealEntry {
 
 	public void setQuantity(Double quantity) {
 		Quantity = quantity;
+	}
+
+	@Override
+	public String toString() {
+		return "MealEntry [mealEntryId=" + mealEntryId + ", foodName=" + foodName + ", calories=" + calories
+				+ ", protein=" + protein + ", carbs=" + carbs + ", fats=" + fats + ", Quantity=" + Quantity + ", type="
+				+ type + ", logTime=" + logTime + ", dailyLog=" + dailyLog + "]";
 	}
 
 

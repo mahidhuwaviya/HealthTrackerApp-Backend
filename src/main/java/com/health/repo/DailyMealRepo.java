@@ -10,7 +10,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.health.pojo.DailyMealLogs;
-import com.health.pojo.MealEntry;
 import com.health.pojo.UserProfileData;
 
 @Repository
@@ -25,9 +24,15 @@ public interface DailyMealRepo extends JpaRepository<DailyMealLogs, Long> {
             LocalDate endDate
     );
     
-    
-    @Query("SELECT d FROM DailyMealLogs d LEFT JOIN FETCH d.mealEntries WHERE d.userProfile.user.userEmail = :email AND d.logDate = :date")
-    List<DailyMealLogs> findWithMeals(@Param("email") String email, @Param("date") LocalDate date);
-    
+//    
+//    @Query("SELECT d FROM DailyMealLogs d LEFT JOIN FETCH d.mealEntries WHERE d.userProfile.user.userEmail = :email AND d.logDate = :date")
+//    List<DailyMealLogs> findWithMeals(@Param("email") String email, @Param("date") LocalDate date);
+//    
+    @Query("SELECT d FROM DailyMealLogs d LEFT JOIN FETCH d.mealEntries " +
+    	       "WHERE d.userProfile.user.userEmail = :email " +
+    	       "AND d.logDate BETWEEN :startDate AND :endDate ORDER BY d.logDate ASC")
+    	List<DailyMealLogs> findWithMealsInRange(@Param("email") String email, 
+    	                                         @Param("startDate") LocalDate start, 
+    	                                         @Param("endDate") LocalDate end);
 }
 

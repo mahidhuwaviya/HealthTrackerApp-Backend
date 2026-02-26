@@ -1,5 +1,6 @@
 package com.health.daoImpl;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 //import java.time.LocalDateTime;
 import java.util.List;
@@ -8,10 +9,12 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.web.cors.CorsConfigurationSource;
 import com.health.dao.DataSummaryDao;
 import com.health.dto.DashboardDTO;
 import com.health.dto.MealResponseDTO;
+import com.health.dto.ParticularTimeRequestDTO;
+import com.health.dto.ParticularTimeResponseDTO;
 import com.health.dto.UserProfileDataDTO;
 import com.health.dto.WaterResponseDTO;
 import com.health.dto.WorkoutResponseDTO;
@@ -22,6 +25,7 @@ import com.health.pojo.UserProfileData;
 import com.health.pojo.WalkingLog;
 import com.health.pojo.WaterLogs;
 import com.health.pojo.WorkoutSession;
+import com.health.pojo.enums.HealthDataType;
 import com.health.repo.MealEntryRepo;
 import com.health.repo.DailyMealRepo;
 import com.health.repo.ExerciseEntryRepo;
@@ -32,6 +36,8 @@ import com.health.repo.WorkoutSessionRepo;
 
 @Service
 public class DataSummaryDaoImpl implements DataSummaryDao {
+
+    private final CorsConfigurationSource corsConfigurationSource;
 	
 	
 	@Autowired
@@ -55,19 +61,39 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 	@Autowired 
 	private WalkingLogsRepo walkingLogsRepo;
 
+    DataSummaryDaoImpl(CorsConfigurationSource corsConfigurationSource) {
+        this.corsConfigurationSource = corsConfigurationSource;
+    }
+
 	@Transactional
 	@Override  
 	public DashboardDTO getTodaysSummary(String email) throws Exception {
 		
 		try {
+			// Create a Custom Date Range: Feb 1st to Feb 15th
+//			LocalDate start = LocalDate.of(2026, 2, 1);
+//			LocalDate endD = LocalDate.of(2026, 2, 27);
+//
+//			// Create the Mock Request
+//			ParticularTimeRequestDTO mockRequest = new ParticularTimeRequestDTO(
+//			    HealthDataType.ALL,  // Type
+//			    "CUSTOM",             // Period
+//			    start,                // Custom Start
+//			    endD                  // Custom End
+//			);
+//			
+//			ParticularTimeResponseDTO data2=	getParticularTimeSummary(email, mockRequest);
+//		    System.out.println("================================================================="+data2);
+//			
             UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
 
             LocalDate today = LocalDate.now();
+            LocalDate end=today;
             UserProfileDataDTO userProfileData = getUserProfileSummary(email);
-            MealResponseDTO mealLog= getMealSummary(email,today);
-            WorkoutResponseDTO workoutData = getWorkoutSummary(email, today);
-            WaterResponseDTO waterData = getUserWaterSummary(email, today);
+            MealResponseDTO mealLog= getMealSummary(email,today,end);
+            WorkoutResponseDTO workoutData = getWorkoutSummary(email, today,end);
+            WaterResponseDTO waterData = getUserWaterSummary(email, today,end);
 
             WalkingLog walking = walkingLogsRepo.findByUserProfileAndLogDate(profile, today)
                 .orElseGet(() -> {
@@ -85,21 +111,95 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
             summary.setWalkingStats(walking); // <--- Added this
             summary.setWorkoutLog(workoutData);
             summary.setTotalWaterToday(waterData);
-
+            
+            System.out.println("======hi8899999========"+summary+"==============");
             return summary;
 
         } catch (Exception e) {
             throw new IllegalAccessError("Exception occured:"+e.getMessage());
         }
 	}
+	
+	
+	
+	@Override
+	public ParticularTimeResponseDTO getParticularTimeSummary(String email, ParticularTimeRequestDTO req)
+			throws Exception {
+		try {
+			 UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
+		                .orElseThrow(() -> new RuntimeException("Profile not found"));
+//             System.out.println("--------------------------"+profile+"fklhgio----------------------------------------profile");
+
+			LocalDate endDate = LocalDate.now();
+		    LocalDate startDate;
+
+		    // 1. Calculate Start Date
+		    switch (req.getPeriod().toUpperCase()) {
+		        case "WEEKLY":
+		            startDate = endDate.with(DayOfWeek.MONDAY);
+		            break;
+		        case "MONTHLY":
+		            startDate = endDate.withDayOfMonth(1);
+		            break;
+		        case "CUSTOM":
+		            startDate = req.getCustomStartDate();
+		            endDate = req.getCustomEndDate();
+		            break;
+		        default:
+		            startDate = endDate;
+		    }
+		 // 2. Validate 2-month constraint
+		    if (startDate.isBefore(LocalDate.now().minusMonths(2))) {
+		        startDate = LocalDate.now().minusMonths(2);
+		    }
+
+		    ParticularTimeResponseDTO response = new ParticularTimeResponseDTO();
+
+		    // 3. Fetch Data based on Enum
+		    if (req.getType() == HealthDataType.FOOD || req.getType() == HealthDataType.ALL) {
+		        MealResponseDTO mealLog= getMealSummary(email,startDate,endDate);
+		    	response.setFoodData(mealLog);
+		    }
+		    if (req.getType() == HealthDataType.WATER || req.getType() == HealthDataType.ALL) {
+		    	WaterResponseDTO waterData = getUserWaterSummary(email, startDate,endDate);
+		        response.setWaterData(waterData);
+		    }
+		    if (req.getType() == HealthDataType.STEPCOUNTER || req.getType() == HealthDataType.ALL) {
+		    	 WalkingLog walking = walkingLogsRepo.findByUserProfileAndLogDate(profile, startDate)
+		                 .orElseGet(() -> {
+		                     WalkingLog emptyLog = new WalkingLog();
+		                     emptyLog.setSteps(0);
+		                     // Get goal from profile or set a default
+		                     emptyLog.setDailyStepGoal(emptyLog.getDailyStepGoal()); 
+		                     return emptyLog;
+		                 });		       
+		    	 response.setStepData(walking);
+		    }
+		    if (req.getType() == HealthDataType.EXERCISE || req.getType() == HealthDataType.ALL) {
+	            WorkoutResponseDTO workoutData = getWorkoutSummary(email, startDate,endDate);
+		        response.setExerciseData(workoutData);
+		    }
+		    if (req.getType() == HealthDataType.HEALTH || req.getType() == HealthDataType.ALL) {
+		    	WaterResponseDTO waterData = getUserWaterSummary(email, startDate,endDate);
+		        response.setWaterData(waterData);
+		    }
+            System.out.println("==============----------========="+response+"===================");
+			return response;
+		} catch (Exception e) {
+            throw new IllegalAccessError("Exception occured:"+e.getMessage());
+		}
+	}
+
+
+
 	@Transactional(readOnly = true)
-	public MealResponseDTO getMealSummary(String email,LocalDate today) {
+	public MealResponseDTO getMealSummary(String email,LocalDate startDate, LocalDate endDate) {
 		
 		DailyMealLogs mealLog = dailyMealRepo.findByUserProfile_User_UserEmailAndLogDate(email
-        		, today).orElse(new DailyMealLogs());
-		List<MealEntry>mealEntries=MealEntryRepo.findMeals(email, today);
+        		, startDate).orElse(new DailyMealLogs());
+		List<MealEntry>mealEntries=MealEntryRepo.findMealsByDateRange(email, startDate,endDate);
 		
-        MealResponseDTO mealResponseDTO= new MealResponseDTO(today,
+        MealResponseDTO mealResponseDTO= new MealResponseDTO(startDate,
         		mealLog.getTotalDailyCalories(),
         		mealLog.getTotalDailyProtein(),
         		mealLog.getTotalDailyCarbs(),
@@ -108,12 +208,12 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
         return mealResponseDTO;
 	}
 	@Transactional(readOnly = true)
-	public WorkoutResponseDTO getWorkoutSummary(String email,LocalDate today)  {
+	public WorkoutResponseDTO getWorkoutSummary(String email,LocalDate today,LocalDate end)  {
 		
-		WorkoutSession  workoutSession= sessionRepo.findByUserProfile_User_UserEmailAndStartTime(email
-        		, today).orElse(new WorkoutSession());
+		WorkoutSession  workoutSession= sessionRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email
+        		, today,end).orElse(new WorkoutSession());
 		
-		List<ExerciseEntry>ExerciseEntries=exerciseEntryRepo.findExercises(email, today);
+		List<ExerciseEntry>ExerciseEntries=exerciseEntryRepo.findExercisesInRange(email, today,end);
 		
         WorkoutResponseDTO workoutResponse= new WorkoutResponseDTO(
         		workoutSession.getTotalCaloriesBurned(),
@@ -126,14 +226,15 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 	
 
 	@Transactional(readOnly = true)
-	public WaterResponseDTO getUserWaterSummary(String email,LocalDate today) {
+	public WaterResponseDTO getUserWaterSummary(String email,LocalDate today, LocalDate end) {
 		
 		 UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
 	                .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-		List<WaterLogs>WaterLogslist=waterLogsRepo.findWaters(email, today);
-        Double water = waterLogsRepo.getTotalWaterForDay(profile, today);
+		List<WaterLogs>WaterLogslist=waterLogsRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email, today,end);
+        Double water = waterLogsRepo.getTotalWaterForDay(profile, today,end);
 
+        System.out.println(WaterLogslist);
 		 WaterResponseDTO dataDTO= new WaterResponseDTO(
 				 water
 				 ,WaterLogslist);

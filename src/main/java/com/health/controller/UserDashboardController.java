@@ -7,11 +7,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.DataSummaryDaoImpl;
 import com.health.dto.DashboardDTO;
+import com.health.dto.ParticularTimeRequestDTO;
+import com.health.dto.ParticularTimeResponseDTO;
 
 @RestController
 @RequestMapping("/api/dashboard")
@@ -32,5 +37,16 @@ public class UserDashboardController {
 		}
 	}
 	
+	@PostMapping("/summary/getParticularSummary")
+	public ResponseEntity<?> getParticularSummary(Principal principal,@RequestBody ParticularTimeRequestDTO req)  {
+		try {
+			
+			ParticularTimeResponseDTO data=dataSummaryDaoImpl.getParticularTimeSummary(principal.getName(), req);
+		    System.out.println("====--------------------09999999999999999999"+data+"here is the dahboard data");
+			return ResponseEntity.ok(data);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+	}
 
 }

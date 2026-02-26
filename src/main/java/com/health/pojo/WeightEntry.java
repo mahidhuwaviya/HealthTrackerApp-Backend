@@ -31,7 +31,6 @@ public class WeightEntry {
         this.logDate = LocalDate.now();
     }
     
-    
 
 	public WeightEntry(Double weightKg, LocalDate logDate, UserProfileData userProfile) {
 		super();
@@ -40,6 +39,12 @@ public class WeightEntry {
 		this.userProfile = userProfile;
 	}
 
+
+
+	public WeightEntry() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
 
 
 	public Long getId() {

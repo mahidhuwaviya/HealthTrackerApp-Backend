@@ -43,7 +43,7 @@ public class WorkoutSessionDaoImpl implements WorkoutSessionDao {
 	        UserProfileData profile = userProfileDataRepo.findByUser_UserEmail(email)
 	            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-	        WorkoutSession workoutSession= workoutSessionRepo.findByUserProfile_User_UserEmailAndStartTime(email,startTime)
+	        WorkoutSession workoutSession= workoutSessionRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email,startTime,startTime)
 	        		.orElseGet(()->{
 	        			UserProfileData userProfile = userProfileDataRepo.findByUser_UserEmail(email)
 	        		            .orElseThrow(() -> new RuntimeException("Profile not found"));
