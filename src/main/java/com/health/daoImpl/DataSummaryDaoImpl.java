@@ -146,6 +146,9 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		            startDate = req.getCustomStartDate();
 		            endDate = req.getCustomEndDate();
 		            break;
+		        case "TODAY":
+		            startDate = endDate;
+		            break;
 		        default:
 		            startDate = endDate;
 		    }
