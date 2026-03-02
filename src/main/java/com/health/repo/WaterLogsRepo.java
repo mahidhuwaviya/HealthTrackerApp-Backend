@@ -35,7 +35,7 @@ public interface WaterLogsRepo extends JpaRepository<WaterLogs, Long> {
 	
 	@Modifying
     @Transactional
-    @Query("DELETE FROM WaterLogs w WHERE w.userProfile = :userId AND w.logDate = :date AND w.amountMl = :amt")
+    @Query("DELETE FROM WaterLogs w WHERE w.userProfile = :profile AND w.logDate = :date AND w.amountMl = :amt")
     void deleteSpecificLog(@Param("profile") UserProfileData  profile, 
                            @Param("date") LocalDate date, 
                            @Param("amt") Double amt);

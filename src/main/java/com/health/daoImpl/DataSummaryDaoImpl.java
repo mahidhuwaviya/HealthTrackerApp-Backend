@@ -7,6 +7,7 @@ import java.util.List;
 //import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -91,8 +92,8 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
             LocalDate today = LocalDate.now();
             LocalDate end=today;
             UserProfileDataDTO userProfileData = getUserProfileSummary(email);
-            MealResponseDTO mealLog= getMealSummary(email,today,end);
-            WorkoutResponseDTO workoutData = getWorkoutSummary(email, today,end);
+            MealResponseDTO mealLog= getMealSummary(email,profile,today,end);
+            WorkoutResponseDTO workoutData = getWorkoutSummary(email,profile, today,end);
             WaterResponseDTO waterData = getUserWaterSummary(email, today,end);
 
             WalkingLog walking = walkingLogsRepo.findByUserProfileAndLogDate(profile, today)
@@ -157,7 +158,7 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 
 		    // 3. Fetch Data based on Enum
 		    if (req.getType() == HealthDataType.FOOD || req.getType() == HealthDataType.ALL) {
-		        MealResponseDTO mealLog= getMealSummary(email,startDate,endDate);
+		        MealResponseDTO mealLog= getMealSummary(email,profile,startDate,endDate);
 		    	response.setFoodData(mealLog);
 		    }
 		    if (req.getType() == HealthDataType.WATER || req.getType() == HealthDataType.ALL) {
@@ -176,7 +177,7 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		    	 response.setStepData(walking);
 		    }
 		    if (req.getType() == HealthDataType.EXERCISE || req.getType() == HealthDataType.ALL) {
-	            WorkoutResponseDTO workoutData = getWorkoutSummary(email, startDate,endDate);
+	            WorkoutResponseDTO workoutData = getWorkoutSummary(email,profile, startDate,endDate);
 		        response.setExerciseData(workoutData);
 		    }
 		    if (req.getType() == HealthDataType.HEALTH || req.getType() == HealthDataType.ALL) {
@@ -193,11 +194,11 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 
 
 	@Transactional(readOnly = true)
-	public MealResponseDTO getMealSummary(String email,LocalDate startDate, LocalDate endDate) {
+	public MealResponseDTO getMealSummary(String email,UserProfileData user,LocalDate startDate, LocalDate endDate) {
 		
 		DailyMealLogs mealLog = dailyMealRepo.findByUserProfile_User_UserEmailAndLogDate(email
         		, startDate).orElse(new DailyMealLogs());
-		List<MealEntry>mealEntries=MealEntryRepo.findMealsByDateRange(email, startDate,endDate);
+		List<MealEntry>mealEntries=MealEntryRepo.findMealsByDateRange(user, startDate,endDate);
 		
         MealResponseDTO mealResponseDTO= new MealResponseDTO(startDate,
         		mealLog.getTotalDailyCalories(),
@@ -208,12 +209,12 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
         return mealResponseDTO;
 	}
 	@Transactional(readOnly = true)
-	public WorkoutResponseDTO getWorkoutSummary(String email,LocalDate today,LocalDate end)  {
+	public WorkoutResponseDTO getWorkoutSummary(String email,UserProfileData user,LocalDate today,LocalDate end)  {
 		
-		WorkoutSession  workoutSession= sessionRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email
-        		, today,end).orElse(new WorkoutSession());
+		WorkoutSession  workoutSession= sessionRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(
+				email, today,end).orElse(new WorkoutSession());
 		
-		List<ExerciseEntry>ExerciseEntries=exerciseEntryRepo.findExercisesInRange(email, today,end);
+		List<ExerciseEntry>ExerciseEntries=exerciseEntryRepo.findExercisesInRange(user, today,end);
 		
         WorkoutResponseDTO workoutResponse= new WorkoutResponseDTO(
         		workoutSession.getTotalCaloriesBurned(),
