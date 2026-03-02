@@ -38,7 +38,7 @@ public class WaterController {
                     .body("Exception occurred: " + e.getMessage());		}
 	}
 	
-	@DeleteMapping("/waterLog/delete")
+	@DeleteMapping("/deleteParticularEntry")
 	public ResponseEntity<?> waterLogDelete(@RequestBody WaterLogRequestDTO waterLogRequestDTO,Principal principal){
 		try {
 			System.out.println("-----------------wate"+waterLogRequestDTO);

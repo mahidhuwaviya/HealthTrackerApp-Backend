@@ -18,9 +18,12 @@ import com.health.dto.usda.FoodItem;
 import com.health.dto.usda.FoodNutrient;
 import com.health.dto.usda.FoodSearchResponse;
 import com.health.pojo.DailyMealLogs;
+import com.health.pojo.ExerciseEntry;
 import com.health.pojo.MealEntry;
 import com.health.pojo.UserProfileData;
+import com.health.pojo.WorkoutSession;
 import com.health.repo.DailyMealRepo;
+import com.health.repo.MealEntryRepo;
 import com.health.repo.UserProfileDataRepo;
 import com.health.services.FoodApiService;
 
@@ -37,6 +40,9 @@ public class MealsDaoImpl implements MealsDao {
 	
 	@Autowired
 	private FoodApiService foodApiService;
+	
+	@Autowired
+	private MealEntryRepo entryRepo;
 
 	@Transactional
 	@Override
@@ -94,7 +100,41 @@ public class MealsDaoImpl implements MealsDao {
 
 	}
 	
-	
+	@Override
+	@Transactional
+	public Boolean MealLoggingDelete(String userEmail, MealEntry request) throws Exception {
+		Long entryId = request.getMealEntryId();
+		MealEntry entry = entryRepo.findById(entryId)
+	            .orElseThrow(() -> new RuntimeException("Meal not found"));
+		DailyMealLogs session = entry.getDailyLog();
+		if (!session.getUserProfile().getUser().getUserEmail().equals(userEmail)) {
+            throw new SecurityException("You are not authorized to delete this workout");
+        }
+		session.getMealEntries().remove(entry);
+		entry.setDailyLog(null);
+		
+		entryRepo.delete(entry);
+		double newTotalCal = session.getMealEntries().stream()
+			    .mapToDouble(MealEntry::getCalories)
+			    .sum();
+		session.setTotalDailyCalories(newTotalCal);
+		double newTotalPro = session.getMealEntries().stream()
+			    .mapToDouble(MealEntry::getProtein)
+			    .sum();
+		session.setTotalDailyProtein(newTotalPro);
+		double newTotalCarbs = session.getMealEntries().stream()
+			    .mapToDouble(MealEntry::getCarbs)
+			    .sum();
+		session.setTotalDailyCarbs(newTotalCarbs);
+		double newTotalFats = session.getMealEntries().stream()
+			    .mapToDouble(MealEntry::getFats)
+			    .sum();
+		session.setTotalDailyFats(newTotalFats);
+		
+		dailyMealRepo.save(session);
+		return true;
+	}
+
 
 //	@Override
 //	public Map<String, Object> getMealHistory(String email,String period, String startDateStr, String endDateStr) throws Exception {
@@ -151,15 +191,7 @@ public class MealsDaoImpl implements MealsDao {
 //	}
 	
 	
-	@Override
-	public Boolean MealLoggingDelete(String userEmail, MealRequestDTO request) throws Exception {
-		LocalDate logDate= LocalDate.parse(request.getDate());
-
-		DailyMealLogs dailyMealLogs= dailyMealRepo.findByUserProfile_User_UserEmailAndLogDate(userEmail, logDate)
-				.orElseThrow(()-> new RuntimeException("User Profile not Found"));;
-				return null;
-	}
-
+	
 
 
 	private Double getNutrientValue(List<FoodNutrient> nutrients, String nutrientName) {

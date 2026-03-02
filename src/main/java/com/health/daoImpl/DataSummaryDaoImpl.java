@@ -214,11 +214,12 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 	@Transactional(readOnly = true)
 	public WorkoutResponseDTO getWorkoutSummary(String email,UserProfileData user,LocalDate today,LocalDate end)  {
 		
-		WorkoutSession  workoutSession= sessionRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(
-				email, today,end).orElse(new WorkoutSession());
+		WorkoutSession  workoutSession= sessionRepo.findByUserProfile_User_UserEmailAndLogDate(
+				email,today).orElse(new WorkoutSession());
+		
 		
 		List<ExerciseEntry>ExerciseEntries=exerciseEntryRepo.findExercisesInRange(user, today,end);
-		
+		System.out.println("fnk================================="+workoutSession+""+ExerciseEntries+"fmnjdbgd--------------------------------------------------------");
         WorkoutResponseDTO workoutResponse= new WorkoutResponseDTO(
         		workoutSession.getTotalCaloriesBurned(),
         		workoutSession.getTotalHrsWorkoutToday(),

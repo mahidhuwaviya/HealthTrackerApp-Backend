@@ -22,7 +22,7 @@
 //	private WalkingLogsRepo walkingLogsRepo;
 //
 //	@Override
-//	public ResponseEntity<?> syncSteps(String email, Integer totalStepsToday) {
+//	public Boolean syncSteps(String email, Integer totalStepsToday) throws Exception {
 //		try {
 //	        UserProfileData profile = userProfileDataRepo.findByUser_UserEmail(email).get();
 //	        
@@ -37,9 +37,10 @@
 //	        walkingLog.updateSteps(totalStepsToday);
 //	        
 //	        walkingLogsRepo.save(walkingLog);
-//	        return ResponseEntity.ok(walkingLog);
+//	        return true;
 //	    } catch (Exception e) {
-//	        return ResponseEntity.internalServerError().body("Step Sync Error");
+//	    	e.printStackTrace();
+//	        throw new IllegalAccessError();
 //	    }
 //	}
 //

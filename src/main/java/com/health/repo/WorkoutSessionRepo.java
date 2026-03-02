@@ -1,6 +1,7 @@
 package com.health.repo;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,7 +22,7 @@ public interface WorkoutSessionRepo extends JpaRepository<WorkoutSession, Long> 
 		                               @Param ("endOfDay") LocalDate endOfDay);
 	
 	Optional<WorkoutSession> findByUserProfile_User_UserEmail(String email);
-//	Optional<WorkoutSession> findByUserProfile_User_UserEmailAndStartTime(String userEmail, LocalDate logDate);
-	Optional<WorkoutSession> findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(String userEmail, LocalDate startOfDay, LocalDate endOfDay);
+	Optional<WorkoutSession> findByUserProfile_User_UserEmailAndLogDate(String userEmail, LocalDate logDate);
+//	List<WorkoutSession> findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(String userEmail, LocalDate startOfDay, LocalDate endOfDay);
 
 }

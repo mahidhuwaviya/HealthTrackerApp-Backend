@@ -24,4 +24,5 @@ public interface MealEntryRepo extends JpaRepository<MealEntry, Long> {
 		    @Param("endDate") LocalDate endDate
 		);
 	
+	
 }

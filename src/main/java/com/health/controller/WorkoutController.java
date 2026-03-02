@@ -5,6 +5,7 @@ import java.security.Principal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.WorkoutSessionDaoImpl;
 import com.health.dto.WorkoutRequestDTO;
+import com.health.pojo.ExerciseEntry;
 import com.health.pojo.WorkoutSession;
 import com.health.services.ExerciseApiServices;
 
@@ -42,7 +44,7 @@ public class WorkoutController {
     public ResponseEntity<?> logWorkout(@RequestBody WorkoutRequestDTO session,Principal principal,HttpStatus httpStatus) throws Exception {
 
 		try {
-			WorkoutSession workoutSession = workoutSessionDaoImpl.addWorkout(principal.getName(),session);
+			Boolean workoutSession = workoutSessionDaoImpl.addWorkout(principal.getName(),session);
 	        return ResponseEntity.ok(workoutSession);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -50,5 +52,17 @@ public class WorkoutController {
 
 		}
     }
+	@DeleteMapping("/deleteParticularEntry")
+    public ResponseEntity<?> deleteWorkout(@RequestBody  ExerciseEntry session,Principal principal,HttpStatus httpStatus) throws Exception {
+		try {
+			Boolean workoutSession = workoutSessionDaoImpl.deleteWorkout(principal.getName(),session);
+	        return ResponseEntity.ok("deleted");
+		} catch (Exception e) {
+			e.printStackTrace();
+		   return ResponseEntity.status(httpStatus.INTERNAL_SERVER_ERROR).body("Exception Occured");
+
+		}
+    }
+
 
 }

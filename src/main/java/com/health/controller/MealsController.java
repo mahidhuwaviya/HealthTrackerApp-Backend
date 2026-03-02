@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.MealsDaoImpl;
 import com.health.dto.MealRequestDTO;
-
+import com.health.pojo.MealEntry;
 import com.health.services.FoodApiService;
 
 
@@ -71,8 +71,8 @@ public class MealsController {
 //    }
 //    
 	
-	@DeleteMapping("/logMealDelete")
-	public ResponseEntity<?> logMealDelete(@RequestBody MealRequestDTO entryMeal, Principal principal) throws Exception{
+	@DeleteMapping("/deleteParticularEntry")
+	public ResponseEntity<?> logMealDelete(@RequestBody MealEntry entryMeal, Principal principal) throws Exception{
 
 		Boolean isUpdateLog= mealsDaoImpl.MealLoggingDelete(principal.getName(), entryMeal);
 //		System.out.println(updateLog+"last");

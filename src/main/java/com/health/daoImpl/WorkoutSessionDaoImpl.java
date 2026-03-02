@@ -14,9 +14,12 @@ import com.health.pojo.UserProfileData;
 import com.health.pojo.WorkoutCategory;
 import com.health.pojo.WorkoutSession;
 import com.health.pojo.enums.WorkoutType;
+import com.health.repo.ExerciseEntryRepo;
 import com.health.repo.UserProfileDataRepo;
 import com.health.repo.WorkoutCategoryRepo;
 import com.health.repo.WorkoutSessionRepo;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class WorkoutSessionDaoImpl implements WorkoutSessionDao {
@@ -29,21 +32,25 @@ public class WorkoutSessionDaoImpl implements WorkoutSessionDao {
 	
 	@Autowired
 	private WorkoutCategoryRepo workoutCategoryRepo;
+	
+	@Autowired
+	private ExerciseEntryRepo entryRepo;
 
 	public Double getMetValue(WorkoutType type) {
         // Fetch from the lookup table we created
         return workoutCategoryRepo.findByType(type)
             .map(WorkoutCategory::getMetValue)
-            .orElse(5.0); // Fallback to a default if not found
+            .orElse(0.0); // Fallback to a default if not found
     }
 	@Override
-	public WorkoutSession addWorkout(String email, WorkoutRequestDTO sessionRequest) throws Exception {
+	@Transactional
+	public Boolean addWorkout(String email, WorkoutRequestDTO sessionRequest) throws Exception {
 		LocalDate startTime= LocalDate.parse(sessionRequest.getDate());
 
 	        UserProfileData profile = userProfileDataRepo.findByUser_UserEmail(email)
 	            .orElseThrow(() -> new RuntimeException("Profile not found"));
 
-	        WorkoutSession workoutSession= workoutSessionRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email,startTime,startTime)
+	        WorkoutSession workoutSession= workoutSessionRepo.findByUserProfile_User_UserEmailAndLogDate(email,startTime)
 	        		.orElseGet(()->{
 	        			UserProfileData userProfile = userProfileDataRepo.findByUser_UserEmail(email)
 	        		            .orElseThrow(() -> new RuntimeException("Profile not found"));
@@ -72,14 +79,33 @@ public class WorkoutSessionDaoImpl implements WorkoutSessionDao {
 	            
 	        }
 	        workoutSession.calculateTotalBurnedAndHrsWorkoutToday();
-	        return workoutSessionRepo.save(workoutSession);
+	        workoutSessionRepo.save(workoutSession);
+	        return true;
 
 	        // 3. Save the session (CascadeType.ALL handles the exercises)
-//	        WorkoutSession saved = workoutSessionRepo.save(sessionRequest);
-
+//	        WorkoutSession saved = workoutSessionRepo.save(workoutSession);
 //	        return true;
 	   
 	}
+	@Override
+	@Transactional
+	public Boolean deleteWorkout(String email, ExerciseEntry sessionRequest) throws Exception {
+		Long entryId = sessionRequest.getId();
+		ExerciseEntry entry = entryRepo.findById(entryId)
+	            .orElseThrow(() -> new RuntimeException("Exercise not found"));
+		WorkoutSession session = entry.getWorkoutSession();
+		if (!session.getUserProfile().getUser().getUserEmail().equals(email)) {
+            throw new SecurityException("You are not authorized to delete this workout");
+        }
+		session.getExercises().remove(entry);
+		entry.setWorkoutSession(null);
+		
+		entryRepo.delete(entry);
+		session.calculateTotalBurnedAndHrsWorkoutToday();
+		workoutSessionRepo.save(session);
+		return true;
+	}
+	
 
 
 }

@@ -18,12 +18,12 @@ public interface DailyMealRepo extends JpaRepository<DailyMealLogs, Long> {
 
    
         // Finds all logs between two dates for a specific user
-    List<DailyMealLogs> findByUserProfileAndLogDateBetweenOrderByLogDateAsc(
-            UserProfileData userProfile, 
-            LocalDate startDate, 
-            LocalDate endDate
-    );
-    
+//    List<DailyMealLogs> findByUserProfileAndLogDateBetweenOrderByLogDateAsc(
+//            UserProfileData userProfile, 
+//            LocalDate startDate, 
+//            LocalDate endDate
+//    );
+//    
 //    
 //    @Query("SELECT d FROM DailyMealLogs d LEFT JOIN FETCH d.mealEntries WHERE d.userProfile.user.userEmail = :email AND d.logDate = :date")
 //    List<DailyMealLogs> findWithMeals(@Param("email") String email, @Param("date") LocalDate date);

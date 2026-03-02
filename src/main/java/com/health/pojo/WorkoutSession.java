@@ -33,7 +33,7 @@ public class WorkoutSession {
     @JoinColumn(name = "profile_id")
     private UserProfileData userProfile;
 
-    @OneToMany(mappedBy = "workoutSession", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "workoutSession", cascade = CascadeType.ALL, fetch = FetchType.EAGER,orphanRemoval = true)
     @JsonIgnore
     private List<ExerciseEntry> exercises = new ArrayList<>();
 
