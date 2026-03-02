@@ -13,7 +13,7 @@ public class DashboardDTO {
     private UserProfileDataDTO profile;  // Contains age, height, targets
     private WaterResponseDTO totalWaterToday;
     private WorkoutResponseDTO workoutLog;
-    private WalkingLog walkingStats;
+    private WalkingResponseDTO walkingStats;
 	public MealResponseDTO getDailyLog() {
 		return dailyLog;
 	}
@@ -38,14 +38,14 @@ public class DashboardDTO {
 	public void setWorkoutLog(WorkoutResponseDTO workoutLog) {
 		this.workoutLog = workoutLog;
 	}
-	public WalkingLog getWalkingStats() {
+	public WalkingResponseDTO getWalkingStats() {
 		return walkingStats;
 	}
-	public void setWalkingStats(WalkingLog walkingStats) {
+	public void setWalkingStats(WalkingResponseDTO walkingStats) {
 		this.walkingStats = walkingStats;
 	}
 	public DashboardDTO(MealResponseDTO dailyLog, UserProfileDataDTO profile, WaterResponseDTO totalWaterToday,
-			WorkoutResponseDTO workoutLog, WalkingLog walkingStats) {
+			WorkoutResponseDTO workoutLog, WalkingResponseDTO walkingStats) {
 		super();
 		this.dailyLog = dailyLog;
 		this.profile = profile;

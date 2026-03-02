@@ -18,16 +18,15 @@ public class WalkingLog {
     private Long id;
 
     private LocalDate logDate;
-
     private Integer steps = 0;
     private Double distanceKm = 0.0;
     private Double caloriesBurned = 0.0;
-    private Integer dailyStepGoal=1000;
+//    private Integer dailyStepGoal=10000;
 
     @ManyToOne
     @JoinColumn(name = "profile_id", nullable = false)
     @JsonIgnore
-    private UserProfileData userProfile;
+    private UserProfileData user;
 
     // Helper method to auto-calculate distance and calories based on steps
     public void updateSteps(Integer newSteps) {
@@ -45,23 +44,17 @@ public class WalkingLog {
 
 	
 
-	public Integer getDailyStepGoal() {
-		return dailyStepGoal;
-	}
+	
 
-	public void setDailyStepGoal(Integer dailyStepGoal) {
-		this.dailyStepGoal = dailyStepGoal;
-	}
-
-	public WalkingLog(LocalDate logDate, Integer steps, Double distanceKm, Double caloriesBurned, Integer dailyStepGoal,
+	public WalkingLog(LocalDate logDate, Integer steps, Double distanceKm, Double caloriesBurned,
 			UserProfileData userProfile) {
 		super();
 		this.logDate = logDate;
 		this.steps = steps;
 		this.distanceKm = distanceKm;
 		this.caloriesBurned = caloriesBurned;
-		this.dailyStepGoal = dailyStepGoal;
-		this.userProfile = userProfile;
+//		this.dailyStepGoal = dailyStepGoal;
+		this.user = userProfile;
 	}
 
 	public Long getId() {
@@ -102,11 +95,11 @@ public class WalkingLog {
 	}
 
 	public UserProfileData getUserProfile() {
-		return userProfile;
+		return user;
 	}
 
 	public void setUserProfile(UserProfileData userProfile) {
-		this.userProfile = userProfile;
+		this.user = userProfile;
 	}
 
 	@Override

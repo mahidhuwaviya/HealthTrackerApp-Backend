@@ -54,7 +54,9 @@ public class UserProfileDataDaoImpl implements UserProfileDataDao {
 	           userData.setIsOnboardingComplete(true);
 	           userData.setGender(u.getGender());
 	           userData.setTargetDailyCalorie(u.getTargetDailyCalorie());
-	           userData.setDailyGoalWorkoutTarget(u.getDailyGoalWorkoutTarget());;
+	           userData.setDailyGoalWorkoutTarget(u.getDailyGoalWorkoutTarget());
+	           userData.setTargetDailyWalk(u.getTargetDailyWalk());
+	           userData.setDailyWaterGoalMl(u.getdailyWaterGoalMl());
 	       	
 	    	   
 		        userProfileDataRepo.save(userData);
@@ -89,7 +91,10 @@ public class UserProfileDataDaoImpl implements UserProfileDataDao {
     	currentUsertoUpdate.setIsOnboardingComplete(true);
     	currentUsertoUpdate.setGender(u.getGender());
     	currentUsertoUpdate.setTargetDailyCalorie(u.getTargetDailyCalorie());
-    	currentUsertoUpdate.setDailyGoalWorkoutTarget(u.getDailyGoalWorkoutTarget());;
+    	currentUsertoUpdate.setDailyGoalWorkoutTarget(u.getDailyGoalWorkoutTarget());
+    	currentUsertoUpdate.setTargetDailyWalk(u.getTargetDailyWalk());
+    	currentUsertoUpdate.setDailyWaterGoalMl(u.getdailyWaterGoalMl());
+    	
         System.out.println("-----------------------------"+currentUsertoUpdate+"gere is the user");
 
 	    userProfileDataRepo.save(currentUsertoUpdate);

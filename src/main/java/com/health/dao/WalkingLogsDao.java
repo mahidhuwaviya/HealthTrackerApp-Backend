@@ -1,7 +1,8 @@
-//package com.health.dao;
-//
-//import org.springframework.http.ResponseEntity;
-//
-//public interface WalkingLogsDao {
-//	public Boolean syncSteps(String email, Integer totalStepsToday) throws Exception;
-//}
+package com.health.dao;
+
+
+import com.health.dto.WalkingEntryRequestDTO;
+
+public interface WalkingLogsDao {
+	public Boolean syncSteps(String email, WalkingEntryRequestDTO request) throws Exception;
+}

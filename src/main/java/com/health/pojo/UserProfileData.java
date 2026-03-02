@@ -76,16 +76,20 @@ public class UserProfileData {
 	@JsonProperty("dailyCalorieTarget")
 	@Column(nullable = false)
 	private Double targetDailyCalorie;
-	@Column(nullable = false)
-
-	private Double dailyWaterGoalMl = 2000.0;
-	@Column(nullable = false)
-
-	private Double targetWeightKg;
-	@Column(nullable = false)
 	
+	@Column(nullable = false)
+	private Double dailyWaterGoalMl = 2000.0;
+	
+	@Column(nullable = false)
+	private Double targetWeightKg;
+	
+	@Column(nullable = false)
 	private Double dailyGoalWorkoutTarget;
-    private Integer heartRate;
+	
+	@Column(nullable = false)
+	private Integer targetDailyWalk;
+    
+	private Integer heartRate;
     
     @JsonProperty("mainGoal")
     @Enumerated(EnumType.STRING)
@@ -166,13 +170,12 @@ public class UserProfileData {
 
    
 
-
-	public UserProfileData(UserInfo user, Integer age, Double currentHeightCm, String heightUnit,
-			Double currentWeightKg, String weightUnit, Double bmi, com.health.pojo.enums.Gender gender,
+public UserProfileData(UserInfo user, Integer age, Double currentHeightCm, String heightUnit,
+			Double currentWeightKg, String weightUnit, Double bmi, Gender gender,
 			Double targetDailyCalorie, Double dailyWaterGoalMl, Double targetWeightKg, Double dailyGoalWorkoutTarget,
-			Integer heartRate, Goal goal, ActivityLevel activityLevel, List<ExerciseType> exerciseTypes,
-			List<DietaryPreference> dietaryPreferences, List<HealthCondition> healthConditions,
-			Boolean isOnboardingComplete) {
+			Integer targetDailyWalk, Integer heartRate, Goal goal, ActivityLevel activityLevel,
+			List<ExerciseType> exerciseTypes, List<DietaryPreference> dietaryPreferences,
+			List<HealthCondition> healthConditions, Boolean isOnboardingComplete) {
 		super();
 		this.user = user;
 		this.age = age;
@@ -186,6 +189,7 @@ public class UserProfileData {
 		this.dailyWaterGoalMl = dailyWaterGoalMl;
 		this.targetWeightKg = targetWeightKg;
 		this.dailyGoalWorkoutTarget = dailyGoalWorkoutTarget;
+		this.targetDailyWalk = targetDailyWalk;
 		this.heartRate = heartRate;
 		this.goal = goal;
 		this.activityLevel = activityLevel;
@@ -197,8 +201,53 @@ public class UserProfileData {
 
 
 
+//
+//	public UserProfileData(UserInfo user, Integer age, Double currentHeightCm, String heightUnit,
+//			Double currentWeightKg, String weightUnit, Double bmi, com.health.pojo.enums.Gender gender,
+//			Double targetDailyCalorie, Double dailyWaterGoalMl, Double targetWeightKg, Double dailyGoalWorkoutTarget,
+//			Integer heartRate, Goal goal, ActivityLevel activityLevel, List<ExerciseType> exerciseTypes,
+//			List<DietaryPreference> dietaryPreferences, List<HealthCondition> healthConditions,
+//			Boolean isOnboardingComplete) {
+//		super();
+//		this.user = user;
+//		this.age = age;
+//		this.currentHeightCm = currentHeightCm;
+//		this.heightUnit = heightUnit;
+//		this.currentWeightKg = currentWeightKg;
+//		this.weightUnit = weightUnit;
+//		this.bmi = bmi;
+//		Gender = gender;
+//		this.targetDailyCalorie = targetDailyCalorie;
+//		this.dailyWaterGoalMl = dailyWaterGoalMl;
+//		this.targetWeightKg = targetWeightKg;
+//		this.dailyGoalWorkoutTarget = dailyGoalWorkoutTarget;
+//		this.heartRate = heartRate;
+//		this.goal = goal;
+//		this.activityLevel = activityLevel;
+//		this.exerciseTypes = exerciseTypes;
+//		this.dietaryPreferences = dietaryPreferences;
+//		this.healthConditions = healthConditions;
+//		this.isOnboardingComplete = isOnboardingComplete;
+//	}
+
+
+
+        
+
 	public Double getDailyGoalWorkoutTarget() {
 		return dailyGoalWorkoutTarget;
+	}
+
+
+
+	public Integer getTargetDailyWalk() {
+		return targetDailyWalk;
+	}
+
+
+
+	public void setTargetDailyWalk(Integer targetDailyWalk) {
+		this.targetDailyWalk = targetDailyWalk;
 	}
 
 

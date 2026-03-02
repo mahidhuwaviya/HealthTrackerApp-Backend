@@ -19,7 +19,8 @@ public class UserProfileDataDTO {
 	private String weightUnit;
 	private Double bmi;
 	private Double targetDailyCalorie;
-	private Double dailyWaterGoalMl = 2000.0;
+	private Integer targetDailyWalk ;
+	private Double dailyWaterGoalMl;
 	private Double targetWeightKg;
 	private Double dailyGoalWorkoutTarget;
 	private Integer heartRate;
@@ -46,6 +47,8 @@ public class UserProfileDataDTO {
         UserProfileDataDTO dto = new UserProfileDataDTO();
 
         // Mapping Simple Fields
+        dto.setTargetDailyCalorie(entity.getTargetDailyCalorie());
+        dto.setTargetDailyWalk(entity.getTargetDailyWalk());
         dto.setAge(entity.getAge());
         dto.setCurrentHeightCm(entity.getCurrentHeightCm());
         dto.setHeightUnit(entity.getHeightUnit());
@@ -86,36 +89,78 @@ public class UserProfileDataDTO {
     
     
 	
-	public UserProfileDataDTO(Integer age, Double currentHeightCm, String heightUnit, Double currentWeightKg,
-			String weightUnit, Double bmi, Double targetDailyCalorie, Double dailyWaterGoalMl, Double targetWeightKg,
-			Double dailyGoalWorkoutTarget, Integer heartRate, com.health.pojo.enums.Gender gender, Goal goal,
-			ActivityLevel activityLevel, List<ExerciseType> exerciseTypes, List<DietaryPreference> dietaryPreferences,
-			List<HealthCondition> healthConditions, Boolean isOnboardingComplete) {
-		super();
-		this.age = age;
-		this.currentHeightCm = currentHeightCm;
-		this.heightUnit = heightUnit;
-		this.currentWeightKg = currentWeightKg;
-		this.weightUnit = weightUnit;
-		this.bmi = bmi;
-		this.targetDailyCalorie = targetDailyCalorie;
-		this.dailyWaterGoalMl = dailyWaterGoalMl;
-		this.targetWeightKg = targetWeightKg;
-		this.dailyGoalWorkoutTarget = dailyGoalWorkoutTarget;
-		this.heartRate = heartRate;
-		this.Gender = gender;
-		this.goal = goal;
-		this.activityLevel = activityLevel;
-		this.exerciseTypes = exerciseTypes;
-		this.dietaryPreferences = dietaryPreferences;
-		this.healthConditions = healthConditions;
-		this.isOnboardingComplete = isOnboardingComplete;
-	}
+//	public UserProfileDataDTO(Integer age, Double currentHeightCm, String heightUnit, Double currentWeightKg,
+//			String weightUnit, Double bmi, Double targetDailyCalorie, Double dailyWaterGoalMl, Double targetWeightKg,
+//			Double dailyGoalWorkoutTarget, Integer heartRate, com.health.pojo.enums.Gender gender, Goal goal,
+//			ActivityLevel activityLevel, List<ExerciseType> exerciseTypes, List<DietaryPreference> dietaryPreferences,
+//			List<HealthCondition> healthConditions, Boolean isOnboardingComplete) {
+//		super();
+//		this.age = age;
+//		this.currentHeightCm = currentHeightCm;
+//		this.heightUnit = heightUnit;
+//		this.currentWeightKg = currentWeightKg;
+//		this.weightUnit = weightUnit;
+//		this.bmi = bmi;
+//		this.targetDailyCalorie = targetDailyCalorie;
+//		this.dailyWaterGoalMl = dailyWaterGoalMl;
+//		this.targetWeightKg = targetWeightKg;
+//		this.dailyGoalWorkoutTarget = dailyGoalWorkoutTarget;
+//		this.heartRate = heartRate;
+//		this.Gender = gender;
+//		this.goal = goal;
+//		this.activityLevel = activityLevel;
+//		this.exerciseTypes = exerciseTypes;
+//		this.dietaryPreferences = dietaryPreferences;
+//		this.healthConditions = healthConditions;
+//		this.isOnboardingComplete = isOnboardingComplete;
+//	}
 
 
 	public Integer getAge() {
 		return age;
 	}
+	public UserProfileDataDTO(Integer age, Double currentHeightCm, String heightUnit, Double currentWeightKg,
+		String weightUnit, Double bmi, Double targetDailyCalorie, Integer targetDailyWalk, Double dailyWaterGoalMl,
+		Double targetWeightKg, Double dailyGoalWorkoutTarget, Integer heartRate, Gender gender,
+		Goal goal, ActivityLevel activityLevel, List<ExerciseType> exerciseTypes,
+		List<DietaryPreference> dietaryPreferences, List<HealthCondition> healthConditions,
+		Boolean isOnboardingComplete) {
+	super();
+	this.age = age;
+	this.currentHeightCm = currentHeightCm;
+	this.heightUnit = heightUnit;
+	this.currentWeightKg = currentWeightKg;
+	this.weightUnit = weightUnit;
+	this.bmi = bmi;
+	this.targetDailyCalorie = targetDailyCalorie;
+	this.targetDailyWalk = targetDailyWalk;
+	this.dailyWaterGoalMl = dailyWaterGoalMl;
+	this.targetWeightKg = targetWeightKg;
+	this.dailyGoalWorkoutTarget = dailyGoalWorkoutTarget;
+	this.heartRate = heartRate;
+	this.Gender = gender;
+	this.goal = goal;
+	this.activityLevel = activityLevel;
+	this.exerciseTypes = exerciseTypes;
+	this.dietaryPreferences = dietaryPreferences;
+	this.healthConditions = healthConditions;
+	this.isOnboardingComplete = isOnboardingComplete;
+}
+	
+
+
+	public Integer getTargetDailyWalk() {
+		return targetDailyWalk;
+	}
+
+
+	public void setTargetDailyWalk(Integer targetDailyWalk) {
+		this.targetDailyWalk = targetDailyWalk;
+	}
+
+
+
+
 	public void setAge(Integer age) {
 		this.age = age;
 	}
@@ -234,12 +279,16 @@ public class UserProfileDataDTO {
 	public String toString() {
 		return "UserProfileDataDTO [age=" + age + ", currentHeightCm=" + currentHeightCm + ", heightUnit=" + heightUnit
 				+ ", currentWeightKg=" + currentWeightKg + ", weightUnit=" + weightUnit + ", bmi=" + bmi
-				+ ", targetDailyCalorie=" + targetDailyCalorie + ", dailyWaterGoalMl=" + dailyWaterGoalMl
-				+ ", targetWeightKg=" + targetWeightKg + ", DailyGoalWorkoutTarget=" + dailyGoalWorkoutTarget
-				+ ", heartRate=" + heartRate + ", Gender=" + Gender + ", goal=" + goal + ", activityLevel="
-				+ activityLevel + ", exerciseTypes=" + exerciseTypes + ", dietaryPreferences=" + dietaryPreferences
-				+ ", healthConditions=" + healthConditions + ", isOnboardingComplete=" + isOnboardingComplete + "]";
+				+ ", targetDailyCalorie=" + targetDailyCalorie + ", targetDailyWalk=" + targetDailyWalk
+				+ ", dailyWaterGoalMl=" + dailyWaterGoalMl + ", targetWeightKg=" + targetWeightKg
+				+ ", dailyGoalWorkoutTarget=" + dailyGoalWorkoutTarget + ", heartRate=" + heartRate + ", Gender="
+				+ Gender + ", goal=" + goal + ", activityLevel=" + activityLevel + ", exerciseTypes=" + exerciseTypes
+				+ ", dietaryPreferences=" + dietaryPreferences + ", healthConditions=" + healthConditions
+				+ ", isOnboardingComplete=" + isOnboardingComplete + "]";
 	}
+
+
+	
 
 
 }

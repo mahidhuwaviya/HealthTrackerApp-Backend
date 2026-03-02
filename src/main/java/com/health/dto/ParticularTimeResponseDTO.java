@@ -6,7 +6,7 @@ public class ParticularTimeResponseDTO {
 	
 	private MealResponseDTO foodData;
     private WaterResponseDTO waterData;
-    private WalkingLog stepData;
+    private WalkingResponseDTO stepData;
     private WorkoutResponseDTO exerciseData;
     private UserProfileDataDTO userData;
     
@@ -14,7 +14,7 @@ public class ParticularTimeResponseDTO {
     public ParticularTimeResponseDTO() {
 		super();
 	}
-	public ParticularTimeResponseDTO(MealResponseDTO foodData, WaterResponseDTO waterData, WalkingLog stepData,
+	public ParticularTimeResponseDTO(MealResponseDTO foodData, WaterResponseDTO waterData, WalkingResponseDTO stepData,
 			WorkoutResponseDTO exerciseData, UserProfileDataDTO userData) {
 		super();
 		this.foodData = foodData;
@@ -36,10 +36,10 @@ public class ParticularTimeResponseDTO {
 	public void setWaterData(WaterResponseDTO waterData) {
 		this.waterData = waterData;
 	}
-	public WalkingLog getStepData() {
+	public WalkingResponseDTO getStepData() {
 		return stepData;
 	}
-	public void setStepData(WalkingLog stepData) {
+	public void setStepData(WalkingResponseDTO stepData) {
 		this.stepData = stepData;
 	}
 	public WorkoutResponseDTO getExerciseData() {

@@ -7,16 +7,17 @@ import java.util.List;
 //import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.cors.CorsConfigurationSource;
+//import org.springframework.web.cors.CorsConfigurationSource;
 import com.health.dao.DataSummaryDao;
 import com.health.dto.DashboardDTO;
 import com.health.dto.MealResponseDTO;
 import com.health.dto.ParticularTimeRequestDTO;
 import com.health.dto.ParticularTimeResponseDTO;
 import com.health.dto.UserProfileDataDTO;
+import com.health.dto.WalkingEntryRequestDTO;
+import com.health.dto.WalkingResponseDTO;
 import com.health.dto.WaterResponseDTO;
 import com.health.dto.WorkoutResponseDTO;
 import com.health.pojo.DailyMealLogs;
@@ -38,7 +39,7 @@ import com.health.repo.WorkoutSessionRepo;
 @Service
 public class DataSummaryDaoImpl implements DataSummaryDao {
 
-    private final CorsConfigurationSource corsConfigurationSource;
+//    private final CorsConfigurationSource corsConfigurationSource;
 	
 	
 	@Autowired
@@ -62,9 +63,9 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 	@Autowired 
 	private WalkingLogsRepo walkingLogsRepo;
 
-    DataSummaryDaoImpl(CorsConfigurationSource corsConfigurationSource) {
-        this.corsConfigurationSource = corsConfigurationSource;
-    }
+//    DataSummaryDaoImpl(CorsConfigurationSource corsConfigurationSource) {
+//        this.corsConfigurationSource = corsConfigurationSource;
+//    }
 
 	@Transactional
 	@Override  
@@ -96,14 +97,17 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
             WorkoutResponseDTO workoutData = getWorkoutSummary(email,profile, today,end);
             WaterResponseDTO waterData = getUserWaterSummary(email, today,end);
 
-            WalkingLog walking = walkingLogsRepo.findByUserProfileAndLogDate(profile, today)
-                .orElseGet(() -> {
-                    WalkingLog emptyLog = new WalkingLog();
-                    emptyLog.setSteps(0);
-                    // Get goal from profile or set a default
-                    emptyLog.setDailyStepGoal(emptyLog.getDailyStepGoal()); 
-                    return emptyLog;
-                });
+            WalkingResponseDTO walking = getUserWalkingSummary(email, today, end);
+//            		walkingLogsRepo.findByUserProfileAndLogDate(profile, today)
+//		               .orElseThrow(()-> new RuntimeException("no walking log"));
+//
+//                .orElseGet(() -> {
+//                    WalkingLog emptyLog = new WalkingLog();
+//                    emptyLog.setSteps(0);
+//                    // Get goal from profile or set a default
+//                    emptyLog.setDailyStepGoal(emptyLog.getDailyStepGoal()); 
+//                    return emptyLog;
+//                });
 
     
             DashboardDTO summary = new DashboardDTO();
@@ -169,14 +173,16 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		        response.setWaterData(waterData);
 		    }
 		    if (req.getType() == HealthDataType.STEPCOUNTER || req.getType() == HealthDataType.ALL) {
-		    	 WalkingLog walking = walkingLogsRepo.findByUserProfileAndLogDate(profile, startDate)
-		                 .orElseGet(() -> {
-		                     WalkingLog emptyLog = new WalkingLog();
-		                     emptyLog.setSteps(0);
-		                     // Get goal from profile or set a default
-		                     emptyLog.setDailyStepGoal(emptyLog.getDailyStepGoal()); 
-		                     return emptyLog;
-		                 });		       
+		    	WalkingResponseDTO walking = getUserWalkingSummary(email, startDate, endDate);
+//		    			 walkingLogsRepo.findByUserProfileAndLogDate(profile, startDate)
+//		               .orElseThrow(()-> new RuntimeException("no walking log"));
+//		    			 .orElseGet(() -> {
+//		                     WalkingLog emptyLog = new WalkingLog();
+//		                     emptyLog.setSteps(0);
+//		                     // Get goal from profile or set a default
+//		                     emptyLog.setDailyStepGoal(emptyLog.getDailyStepGoal()); 
+//		                     return emptyLog;
+//		                 });		       
 		    	 response.setStepData(walking);
 		    }
 		    if (req.getType() == HealthDataType.EXERCISE || req.getType() == HealthDataType.ALL) {
@@ -247,6 +253,21 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 	}
 	
 	@Transactional(readOnly = true)
+	public WalkingResponseDTO getUserWalkingSummary(String email,LocalDate today, LocalDate end) {
+//		
+//		 WalkingLog walk = walkingLogsRepo.findByUser_User_UserEmail(email)
+//				 .orElseGet( ()->  new WalkingLog());
+////	                .orElseThrow(() -> new RuntimeException("Profile not found of walking lof"));
+
+		List<WalkingLog>WalkLogslist=walkingLogsRepo.findByUser_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email, today,end);
+//        Double water = waterLogsRepo.getTotalWaterForDay(profile, today,end);
+
+        System.out.println(WalkLogslist);
+        WalkingResponseDTO dataDTO= new WalkingResponseDTO(WalkLogslist);
+        return dataDTO;
+	}
+	
+	@Transactional(readOnly = true)
 	public UserProfileDataDTO getUserProfileSummary(String email) {
 		
 		 UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
@@ -261,6 +282,7 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 				 profile.getWeightUnit(),
 				 profile.getBmi(),
 				 profile.getTargetDailyCalorie(),
+				 profile.getTargetDailyWalk(),
 				 profile.getDailyWaterGoalMl(),
 				 profile.getTargetWeightKg(),
 				 profile.getDailyGoalWorkoutTarget(),
@@ -272,6 +294,7 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 				 profile.getDietaryPreferences(),
 				 profile.getHealthConditions(),
 				profile.getIsOnboardingComplete()
+				
 				 
 				 );
         return dataDTO;
