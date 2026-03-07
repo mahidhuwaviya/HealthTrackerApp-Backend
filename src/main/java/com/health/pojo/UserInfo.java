@@ -111,7 +111,7 @@ public class UserInfo {
 	@Override
 	public String toString() {
 		return "UserInfo [userId=" + userId + ", userName=" + userName + ", userEmail=" + userEmail
-				+ ", userPasswordHash=" + "pass" + ", role=" + role + ", createdAt=" + createdAt + "]";
+				+ ", userPasswordHash=" + userPasswordHash + ", role=" + role + ", createdAt=" + createdAt + "]";
 	}
 	
 

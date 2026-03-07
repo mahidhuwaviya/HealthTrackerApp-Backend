@@ -1,8 +1,9 @@
 package com.health.controller;
 
 import java.security.Principal;
-import java.util.UUID;
-
+//import java.util.UUID;
+//
+//import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,6 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.pojo.UserInfo;
 import com.health.pojo.UserProfileData;
+
+
+
 import com.health.daoImpl.UserInfoDaoImpl;
 import com.health.dto.UserInfoDTO;
 
@@ -23,6 +27,9 @@ public class UserInfoController {
 	public UserInfoController(UserInfoDaoImpl userDaoImpl) {
 		this.userDaoImpl = userDaoImpl;
 	}
+
+
+
 
 	@GetMapping("/userInfo")
 	public String greet() {
@@ -39,7 +46,7 @@ public class UserInfoController {
 	
 	@PostMapping("/userProfileDetails")
 	public void dataa(@RequestBody UserProfileData ud,Principal principal ) throws Exception {
-		UserInfo user =userDaoImpl.getUserAccount(principal.getName());
+//		UserInfo user =userDaoImpl.getUserAccount(principal.getName());
 		
 	}
 	

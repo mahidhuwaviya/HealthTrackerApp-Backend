@@ -2,6 +2,7 @@ package com.health.daoImpl;
 
 
 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -9,18 +10,27 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.cors.CorsConfigurationSource;
 import com.health.dao.UserInfoDao;
+import com.health.dto.OtpVerificationRequestDTO;
 import com.health.pojo.UserInfo;
 import com.health.pojo.UserPrincipal;
 import com.health.repo.UserInfoRepo;
+import com.health.services.EmailService;
 import com.health.services.JwtService;
+import com.health.services.OtpJwtService;
+
+import io.jsonwebtoken.ExpiredJwtException;
 
 @Service
 public class UserInfoDaoImpl implements UserInfoDao {
+
+    private final CorsConfigurationSource corsConfigurationSource;
 
 
 	//would be in file
@@ -30,7 +40,8 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	@Value("${app.outhSecretPasswordforNewUsers}")
 	private String outhSecretPasswordforNewUsers;
 	    
-    
+	@Value("${app.pepper}")
+	private String pepper1;
     @Autowired
     private JwtService jwtService;
     
@@ -44,8 +55,18 @@ public class UserInfoDaoImpl implements UserInfoDao {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-  
+    @Autowired
+    private OtpJwtService otpJwtService;
 
+    @Autowired
+    private EmailService emailService;
+
+
+    UserInfoDaoImpl(CorsConfigurationSource corsConfigurationSource) {
+        this.corsConfigurationSource = corsConfigurationSource;
+    }
+
+    
     @Transactional
 	@Override
 	public String createUserAccount(@RequestBody UserInfo u) throws Exception {
@@ -79,27 +100,74 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	    
 	}
 
-	@Override
-	public String checkUserCredentials(@RequestBody UserInfo u) throws Exception {
-		 
-			String identifier = (u.getUserEmail() != null && !u.getUserEmail().isBlank()) 
-                    ? u.getUserEmail() 
-                    : u.getUserName();
+//	@Override
+//	public String checkUserCredentials(@RequestBody UserInfo u) throws Exception {
+//		 
+//			String identifier = (u.getUserEmail() != null && !u.getUserEmail().isBlank()) 
+//                    ? u.getUserEmail() 
+//                    : u.getUserName();
+// 
+//
+//			System.out.println("=========================="+u.getUserPasswordHash());
+//			
+//			if (identifier == null || identifier.isBlank()) {
+//			    throw new IllegalArgumentException ("UserEmail must be provided");
+//			}
+//			Authentication authentication= authenticationManager.authenticate(
+//					new UsernamePasswordAuthenticationToken(identifier, u.getUserPasswordHash()));
+//			if(authentication.isAuthenticated()) {
+//				UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+//				System.out.println(principal.getUsername()+"---------------------------------------------------");
+//				if(userRepo.findByUserEmail(identifier).isPresent()) {
+//					String token = jwtService.generateToken(identifier);
+//			        return token;
+//				}				
+//			}
+//			throw new Exception("Login Failed");
+//
+//		
+//	}
 
-			if (identifier == null || identifier.isBlank()) {
-			    throw new IllegalArgumentException ("UserEmail must be provided");
-			}
-			Authentication authentication= authenticationManager.authenticate(
-					new UsernamePasswordAuthenticationToken(identifier, u.getUserPasswordHash()));
-			if(authentication.isAuthenticated()) {
-				UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-				return jwtService.generateToken(principal.getUsername());
-				
-			}
-			throw new Exception("Login Failed");
+    @Override
+    public String checkUserCredentials(@RequestBody UserInfo u) throws Exception {
+        // 1. Determine the identifier (Email or Username)
+        String identifier =u.getUserEmail() ;
+                            
 
-		
-	}
+        if (identifier == null || identifier.isBlank()) {
+            throw new IllegalArgumentException("Username or Email must be provided");
+        }
+        System.out.println(u.getUserPasswordHash()+"jg999999999999000000000000000000");
+
+        try {
+            // 2. Authenticate using the manager
+            // Note: Ensure u.getUserPasswordHash() is what your PasswordEncoder expects
+//	        String hashPass = passwordEncoder.encode(u.getUserPasswordHash()+pepper1);
+	        String hashPass = u.getUserPasswordHash();
+//	        String hashPass = u.getUserPasswordHash()+pepper1;
+            System.out.println(hashPass+u.getUserPasswordHash()+"jg999999999999000000000000000000");
+
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(identifier, hashPass));
+            System.out.println(hashPass+u.getUserPasswordHash()+"jg999999999999000000000000000000"+authentication);
+            if (authentication.isAuthenticated()) {
+                // 3. Get the principal and generate token 
+                // We use the identifier from the authenticated principal to be safe
+                UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+                
+                // Generate token using the subject (could be email or username)
+                return jwtService.generateToken(principal.getUsername());
+            }
+        } catch (AuthenticationException e) {
+            // Catching specific Spring Security exceptions is better for debugging
+        	System.out.println("Detailed Auth Error: " + e.getMessage());
+            e.printStackTrace(); 
+            throw new Exception("Invalid credentials 3: " + e.getMessage());
+//            throw new Exception("Invalid credentials 3");
+        }
+
+        throw new Exception("Login Failed");
+    }
 	
 	@Override // there is a alternate method
 	public String UserLoginUsingOauth(String userEmail ) throws Exception{
@@ -129,30 +197,86 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	
 		return user;
 	}
-	
-	
+
+	@Override
+	public String sendOtp(String userEmailToSendOtp) throws Exception {
+		 if (!userRepo.findByUserEmail(userEmailToSendOtp).isPresent()) {
+	            throw new IllegalArgumentException("UserEmail Dosen't Exists");
+	        }
+		String otpToSend= otpJwtService.generateOtp();
+		String jwtTokentoSend=otpJwtService.createVerificationToken(userEmailToSendOtp, otpToSend);
+		emailService.sendOtpEmail(userEmailToSendOtp, otpToSend);
+		return jwtTokentoSend;
+		
+	}
+
+	@Override
+	public Boolean verifyOtptoUpdatePassword(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
+		
+		try {
+	        otpJwtService.validateOtpToken(
+	        		verificationToken, 
+	            request.email(), 
+	            request.otp()
+	        );
+	        System.out.println(request+"kngs8888888888888888888888000000000000-----------------------------------------------------------------");
+	        return true;
+
 	        
-//	        another logic if this was a highTraffic app 
-//	         .orElseGet() to reduce database latency.
-//		@Override
-//	        public String UserLoginUsingOauth(String userEmail) throws Exception {
-//	            // 1. Try to find the user first
-//	            return userRepo.findByUserEmail(userEmail)
-//	                .map(user -> jwtService.generateToken(user.getUserEmail())) // If found, just return token
-//	                .orElseGet(() -> {
-//	                    // 2. If not found, create them
-//	                    UserInfo newUser = new UserInfo();
-//	                    newUser.setUserEmail(userEmail);
-//	                    newUser.setUserName(userEmail.split("@")[0]);
-//	                    newUser.setUserPasswordHash(passwordEncoder.encode(outhSecretPasswordforNewUsers));
-//	                    
-//	                    userRepo.save(newUser); // Database UNIQUE constraint handles the "strictness"
-//	                    return jwtService.generateToken(userEmail);
-//	                });
-//	        }
-//	        
+//	        UserInfo user=  userRepo.findByUserEmail(request.email())
+//	        		.orElseThrow(()->new IllegalAccessError());
+//	        String passTpUpdate= passwordEncoder.encode(request.newPassword());
+//	        user.setUserPasswordHash(passTpUpdate);
+//	        userRepo.save(user);
+//	        		jwtService.generateToken(user.getUserEmail());	
+
+
+	    } 
+		catch (ExpiredJwtException e) {
+            // This is specifically where the 5-minute timeout is caught
+            throw new RuntimeException("OTP has expired. Please request a new one.");
+            }
+           catch (RuntimeException e) {
+	        // This will catch "OTP has expired", "Invalid OTP", etc
+	    	e.printStackTrace();
+	    	throw new RuntimeException(e.getMessage());
+//	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+	    }
+	}
 	
+	@Transactional
+	@Override
+	public String UpdateUserPassword(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
+		
+		try {
+	        otpJwtService.validateOtpToken(
+	        		verificationToken, 
+	            request.email(), 
+	            request.otp()
+	        );
+
+	        
+	        UserInfo user=  userRepo.findByUserEmail(request.email())
+	        		.orElseThrow(()->new IllegalAccessError());
+	        String passTpUpdate= passwordEncoder.encode(request.newPassword());
+	        System.out.println(user+"-----------------0000000000000000000");
+	        user.setUserPasswordHash(passTpUpdate);
+	        userRepo.save(user);
+	        System.out.println(user+"-----------------0000000000000000000");
+	        return jwtService.generateToken(user.getUserEmail());	
 
 
+	    } 
+		catch (ExpiredJwtException e) {
+            // This is specifically where the 5-minute timeout is caught
+            throw new RuntimeException("OTP has expired. Please request a new one.");
+            }
+           catch (RuntimeException e) {
+	        // This will catch "OTP has expired", "Invalid OTP", etc
+	    	e.printStackTrace();
+	    	throw new RuntimeException(e.getMessage());
+//	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+	    }
+	}
 
 }

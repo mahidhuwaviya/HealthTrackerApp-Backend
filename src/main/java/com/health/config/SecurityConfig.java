@@ -74,7 +74,8 @@ public class SecurityConfig {
                 .requestMatchers(
                         "/api/auth/**",
                         "/oauth2/**",
-                        "/login/oauth2/**"
+                        "/login/oauth2/**",
+                       "/api/auth/verifyOtpToUpdatePassword"
                 )
                 .permitAll()
                 .requestMatchers("/api/**").authenticated() // Protect all other API data
@@ -117,6 +118,7 @@ public class SecurityConfig {
     
     @Bean
      PasswordEncoder passwordEncoder() {
+//    	return new BCryptPasswordEncoder(); // Standard BCrypt, no pepper
     	BCryptPasswordEncoder delegate = new BCryptPasswordEncoder();        
         return new PasswordEncoder() {
             @Override
