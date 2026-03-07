@@ -53,6 +53,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
     private UserInfoRepo userRepo;
 
     @Autowired
+    @Lazy
     private PasswordEncoder passwordEncoder;
 
     @Autowired
