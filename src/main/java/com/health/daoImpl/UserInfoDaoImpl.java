@@ -30,7 +30,8 @@ import io.jsonwebtoken.ExpiredJwtException;
 @Service
 public class UserInfoDaoImpl implements UserInfoDao {
 
-    private final CorsConfigurationSource corsConfigurationSource;
+	@Autowired
+    private  CorsConfigurationSource corsConfigurationSource;
 
 
 	//would be in file
@@ -63,10 +64,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
     private EmailService emailService;
 
 
-    UserInfoDaoImpl(CorsConfigurationSource corsConfigurationSource) {
-        this.corsConfigurationSource = corsConfigurationSource;
-    }
-
+   
     
     @Transactional
 	@Override
