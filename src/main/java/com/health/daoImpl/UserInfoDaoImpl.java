@@ -15,7 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.cors.CorsConfigurationSource;
+//import org.springframework.web.cors.CorsConfigurationSource;
 import com.health.dao.UserInfoDao;
 import com.health.dto.OtpVerificationRequestDTO;
 import com.health.pojo.UserInfo;
@@ -29,9 +29,9 @@ import io.jsonwebtoken.ExpiredJwtException;
 
 @Service
 public class UserInfoDaoImpl implements UserInfoDao {
-
-	@Autowired
-    private  CorsConfigurationSource corsConfigurationSource;
+//
+//	@Autowired
+//    private  CorsConfigurationSource corsConfigurationSource;
 
 
 	//would be in file
@@ -41,8 +41,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	@Value("${app.outhSecretPasswordforNewUsers}")
 	private String outhSecretPasswordforNewUsers;
 	    
-	@Value("${app.pepper}")
-	private String pepper1;
+
     @Autowired
     private JwtService jwtService;
     
@@ -260,7 +259,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	        String passTpUpdate= passwordEncoder.encode(request.newPassword());
 	        System.out.println(user+"-----------------0000000000000000000");
 	        user.setUserPasswordHash(passTpUpdate);
-	        userRepo.save(user);
+	        userRepo.saveAndFlush(user);
 	        System.out.println(user+"-----------------0000000000000000000");
 	        return jwtService.generateToken(user.getUserEmail());	
 

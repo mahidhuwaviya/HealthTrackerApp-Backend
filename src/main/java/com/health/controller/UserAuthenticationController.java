@@ -37,7 +37,7 @@ public class UserAuthenticationController {
 	private void setCookieForLogin(HttpServletResponse response, String token) {
         Cookie jwtCookie = new Cookie("accessToken", token);
         jwtCookie.setHttpOnly(true); // Secure from XSS
-        jwtCookie.setSecure(true);  // Set to true in production (HTTPS)
+        jwtCookie.setSecure(false);  // Set to true in production (HTTPS)
         jwtCookie.setPath("/");      // Global path
         jwtCookie.setMaxAge(24 * 60 * 60); // 1 day expiration
         response.addCookie(jwtCookie);
@@ -45,7 +45,7 @@ public class UserAuthenticationController {
 	private void setCookieForOtp(HttpServletResponse response, String token) {
         Cookie jwtCookie = new Cookie("OtpVerifyToken", token);
         jwtCookie.setHttpOnly(true); // Secure from XSS
-        jwtCookie.setSecure(true);  // Set to true in production (HTTPS)
+        jwtCookie.setSecure(false);  // Set to true in production (HTTPS)
         jwtCookie.setPath("/");      // Global path
         jwtCookie.setMaxAge(3 * 60); // 1 day expiration
         response.addCookie(jwtCookie);
