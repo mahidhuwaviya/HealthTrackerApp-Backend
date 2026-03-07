@@ -74,9 +74,7 @@ public class SecurityConfig {
                 .requestMatchers(
                         "/api/auth/**",
                         "/oauth2/**",
-                        "/login/oauth2/**",
-                       "/api/auth/verifyOtpToUpdatePassword"
-                )
+                        "/login/oauth2/**"                )
                 .permitAll()
                 .requestMatchers("/api/**").authenticated() // Protect all other API data
                 .anyRequest().authenticated())

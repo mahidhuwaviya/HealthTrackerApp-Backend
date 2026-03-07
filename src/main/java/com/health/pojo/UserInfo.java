@@ -46,13 +46,17 @@ public class UserInfo {
     }
 
 	
-	public UserInfo(String userName, String userEmail, String userPasswordHash, String role) {
+	public UserInfo(String userName, String userEmail, String userPasswordHash) {
 		super();
 		this.userName = userName;
 		this.userEmail = userEmail;
 		this.userPasswordHash = userPasswordHash;
-		this.role = role;
-		
+	}
+	public UserInfo(String userName, String userEmail) {
+		super();
+		this.userName = userName;
+		this.userEmail = userEmail;
+//		this.userPasswordHash = userPasswordHash;
 	}
 
 
@@ -98,9 +102,7 @@ public class UserInfo {
 		return role;
 	}
 
-	public void setRole(String role) {
-		this.role = role;
-	}
+
 
 	public LocalDateTime getCreatedAt() {
 		return createdAt;

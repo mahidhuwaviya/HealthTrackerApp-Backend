@@ -10,8 +10,14 @@ public class EmailService {
     public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
     }
-
-    public void sendOtpEmail(String to, String otp) {
+    public void sendOtpEmailForVerifyEmail(String to, String otp ) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("Your HealthTrack Verification Code");
+        message.setText("Use this code to verify your email: " + otp);
+        mailSender.send(message);
+    }
+    public void sendOtpEmailForForgotPassword(String to, String otp ) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("Your HealthTrack Verification Code");

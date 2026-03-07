@@ -13,11 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.pojo.UserInfo;
 import com.health.pojo.UserProfileData;
-
-
-
 import com.health.daoImpl.UserInfoDaoImpl;
-import com.health.dto.UserInfoDTO;
+import com.health.dto.UserInfoResponseDTO;
 
 @RestController
 @RequestMapping("/api")
@@ -37,10 +34,10 @@ public class UserInfoController {
 	}
 	
 	@GetMapping("/userData")
-	public ResponseEntity<UserInfoDTO> getUserInfo(Principal principal ) throws Exception{
+	public ResponseEntity<UserInfoResponseDTO> getUserInfo(Principal principal ) throws Exception{
 		UserInfo user =userDaoImpl.getUserAccount(principal.getName());
 //		System.out.println(user);
-		UserInfoDTO userDto= new UserInfoDTO(user.getUserEmail(), user.getUserName());
+		UserInfoResponseDTO userDto= new UserInfoResponseDTO(user.getUserName(),user.getUserEmail(), user.getRole());
 		return ResponseEntity.ok(userDto);
 	}
 	

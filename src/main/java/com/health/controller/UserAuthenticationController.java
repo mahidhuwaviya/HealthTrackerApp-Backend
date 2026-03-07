@@ -18,7 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.UserInfoDaoImpl;
 import com.health.dto.OtpVerificationRequestDTO;
+import com.health.dto.UserInfoRequestDTO;
 import com.health.pojo.UserInfo;
+import com.health.pojo.enums.getOtpType;
 
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.http.Cookie;
@@ -37,17 +39,25 @@ public class UserAuthenticationController {
 	private void setCookieForLogin(HttpServletResponse response, String token) {
         Cookie jwtCookie = new Cookie("accessToken", token);
         jwtCookie.setHttpOnly(true); // Secure from XSS
-        jwtCookie.setSecure(false);  // Set to true in production (HTTPS)
+        jwtCookie.setSecure(true);  // Set to true in production (HTTPS)
         jwtCookie.setPath("/");      // Global path
         jwtCookie.setMaxAge(24 * 60 * 60); // 1 day expiration
         response.addCookie(jwtCookie);
     }
-	private void setCookieForOtp(HttpServletResponse response, String token) {
+	private void setCookieForOtpForforgotPassword(HttpServletResponse response, String token) {
         Cookie jwtCookie = new Cookie("OtpVerifyToken", token);
         jwtCookie.setHttpOnly(true); // Secure from XSS
-        jwtCookie.setSecure(false);  // Set to true in production (HTTPS)
+        jwtCookie.setSecure(true);  // Set to true in production (HTTPS)
         jwtCookie.setPath("/");      // Global path
         jwtCookie.setMaxAge(3 * 60); // 1 day expiration
+        response.addCookie(jwtCookie);
+    }
+	private void setCookieForOtpForverifyemail(HttpServletResponse response, String token) {
+        Cookie jwtCookie = new Cookie("OtpVerifyToken", token);
+        jwtCookie.setHttpOnly(true); // Secure from XSS
+        jwtCookie.setSecure(true);  // Set to true in production (HTTPS)
+        jwtCookie.setPath("/");      // Global path
+        jwtCookie.setMaxAge(1* 60); // 1 day expiration
         response.addCookie(jwtCookie);
     }
 
@@ -73,13 +83,13 @@ public class UserAuthenticationController {
 	
 	
 	@PostMapping("/userRegistration")
-	public ResponseEntity<?> userAccountCreate(@RequestBody  UserInfo u,HttpServletResponse response) {
+	public ResponseEntity<?> userAccountCreate(@RequestBody  UserInfoRequestDTO u,HttpServletResponse response) {
 		try {
 //			System.out.println("i'm here");
-			if (u.getUserName() == null || u.getUserName().isBlank()) {
-				String username = u.getUserEmail().split("@")[0];
-			    u.setUserName(username);
-			}
+//			if (u.getUserName() == null || u.getUserName().isBlank()) {
+//				String username = u.getUserEmail().split("@")[0];
+//			    u.setUserName(username);
+//			}
 			String token= userDaoImpl.createUserAccount(u) ;
 			setCookieForLogin(response, token);
 			return ResponseEntity.ok("Registration successful");
@@ -113,13 +123,26 @@ public class UserAuthenticationController {
                     .body("Exception occurred: " + e.getMessage());
 		}
 	}
-	@GetMapping("/getOtp")
-	public ResponseEntity<?> sendOtp(@RequestParam("email") String userEmailtoSendOtp,HttpServletResponse response){
+	@PostMapping("/getOtp")
+	public ResponseEntity<?> sendOtp(@RequestBody OtpVerificationRequestDTO req,HttpServletResponse response){
 		try {
-			String token= userDaoImpl.sendOtp(userEmailtoSendOtp);
-			setCookieForOtp(response, token);
-			
+			System.out.println(req.getVal().equals("ForgotPassword")+"111111111111111111"+req);
+
+			if(getOtpType.ForgotPassword.equals(req.getVal())) {
+			String token= userDaoImpl.sendOtpforUpdatePassword(req);
+			System.out.println(req.getVal().equals("ForgotPassword")+"111111111111111111"+req);
+
+			setCookieForOtpForforgotPassword(response, token);
 			return ResponseEntity.ok("Otp sent");
+			}
+			if(getOtpType.verifyEmail.equals(req.getVal())) {
+				System.out.println(req.getVal().equals("ForgotPassword")+"111111111111111111"+req);
+				String token= userDaoImpl.sendOtpforVerifyEmail(req);
+			setCookieForOtpForverifyemail(response, token);
+			return ResponseEntity.ok("Otp sent");
+				}
+			return ResponseEntity.badRequest().body("Otp not sent");
+			
 			
 		}catch(IllegalArgumentException e) {
 			return ResponseEntity.badRequest().body("Exception occurred:"+e.getMessage());

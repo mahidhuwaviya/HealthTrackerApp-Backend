@@ -1,32 +1,49 @@
 package com.health.dto;
 
-public record OtpVerificationRequestDTO(String email, 
-	    String otp, 
-//	    String verificationToken, 
-	    String newPassword) {
+import com.health.pojo.enums.getOtpType;
 
+public class OtpVerificationRequestDTO {
+
+	private String email;
+	private String otp;
+	private getOtpType val;
+	private String password;
 	
-	public String email() {
+	public String getPassword() {
+		return password;
+	}
+	public String getEmail() {
 		return email;
 	}
-
-	    public String otp() {
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public String getOtp() {
 		return otp;
 	}
-
-//	    public String verificationToken() {
-//		return verificationToken;
-//	}
-
-	    public String newPassword() {
-		return newPassword;
+	public void setOtp(String otp) {
+		this.otp = otp;
 	}
-	    
-
+	public getOtpType getVal() {
+		return val;
+	}
+	public void setVal(getOtpType val) {
+		this.val = val;
+	}
+	public OtpVerificationRequestDTO(String email, String otp, getOtpType val) {
+		super();
+		this.email = email;
+		this.otp = otp;
+		this.val = val;
+	}
 	@Override
 	public String toString() {
-		return "OtpVerificationRequestDTO [email=" + email + ", otp=" + otp + ", verificationToken=" //+ verificationToken
-				+ ", newPassword=" + newPassword + "]";
+		return "OtpVerificationRequestDTO [email=" + email + ", otp=" + otp + ", val=" + val + ", password=" + password
+				+ "]";
 	}
+   
+
+	
 
 }
+
