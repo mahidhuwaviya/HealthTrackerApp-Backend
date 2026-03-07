@@ -91,7 +91,8 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	
 	        // 3. Success Logic
 	        String hashPass = passwordEncoder.encode(u.getPassword());
-	        UserInfo user = new UserInfo(u.getUserName(),u.getUserEmail(),u.getPassword());
+//	        System.out.println(hashPass+u.getPassword());
+	        UserInfo user = new UserInfo(u.getUserName(),u.getUserEmail(),hashPass);
 	        UserInfo savedUser = userRepo.save(user);
 	
 	        // 201 Created is the standard for new accounts
@@ -99,7 +100,21 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	    
 	}
 
+    @Transactional
+    @Override
+    public Boolean DeleteUserAccount(String email) throws Exception {
+        UserInfo user = userRepo.findByUserEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
+        // This triggers:
+        // 1. Delete all ExerciseEntries & MealEntries
+        // 2. Delete all WorkoutSessions & DailyMealLogs
+        // 3. Delete the UserProfileData
+        // 4. Finally delete the UserInfo
+        userRepo.delete(user); 
+        return true;
+        
+    }
 
     @Override
     public String checkUserCredentials(@RequestBody UserInfo u) throws Exception {
@@ -189,9 +204,19 @@ public class UserInfoDaoImpl implements UserInfoDao {
 		emailService.sendOtpEmailForVerifyEmail(req.getEmail(), otpToSend);
 		return jwtTokentoSend;
 	}
+	@Override
+	public String sendOtpforVerifyNewEmail(OtpVerificationRequestDTO req) throws Exception {
+		 if (userRepo.findByUserEmail(req.getEmail()).isPresent()) {
+	            throw new IllegalArgumentException("UserEmail Exists");
+	        }
+		String otpToSend= otpJwtService.generateOtp();
+		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
+		emailService.sendOtpEmailForVerifyEmail(req.getEmail(), otpToSend);
+		return jwtTokentoSend;
+	}
 
 	@Override
-	public Boolean verifyOtptoUpdatePassword(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
+	public Boolean verifyOtp(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
 		
 		try {
 	        otpJwtService.validateOtpToken(
@@ -223,7 +248,99 @@ public class UserInfoDaoImpl implements UserInfoDao {
 //	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
 	    }
 	}
+
+//	@Override
+//	public Boolean verifyOtptoUpdateEmail(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
+//		
+//		try {
+//	        otpJwtService.validateOtpToken(
+//	        		verificationToken, 
+//	            request.getEmail(), 
+//	            request.getOtp()
+//	            );
+//	        System.out.println(request+"kngs8888888888888888888888000000000000-----------------------------------------------------------------");
+//	        return true;
+//
+//	        
+////	        UserInfo user=  userRepo.findByUserEmail(request.email())
+////	        		.orElseThrow(()->new IllegalAccessError());
+////	        String passTpUpdate= passwordEncoder.encode(request.newPassword());
+////	        user.setUserPasswordHash(passTpUpdate);
+////	        userRepo.save(user);
+////	        		jwtService.generateToken(user.getUserEmail());	
+//
+//
+//	    } 
+//		catch (ExpiredJwtException e) {
+//            // This is specifically where the 5-minute timeout is caught
+//            throw new RuntimeException("OTP has expired. Please request a new one.");
+//            }
+//           catch (RuntimeException e) {
+//	        // This will catch "OTP has expired", "Invalid OTP", etc
+//	    	e.printStackTrace();
+//	    	throw new RuntimeException(e.getMessage());
+////	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+//	    }
+//	}
 	
+	@Transactional
+	@Override
+	public Boolean UpdateUserName(String userEmail,String userName) throws Exception {
+		
+		try {
+	        UserInfo user=  userRepo.findByUserEmail(userEmail)
+	        		.orElseThrow(() -> new RuntimeException("User not found for: " + userEmail));
+	        System.out.println(user+"-----------------0000000000000000000");
+	        user.setUserName(userName);
+	        userRepo.saveAndFlush(user);
+	        System.out.println(user+"-----------------0000000000000000000");
+            return true;
+
+	    } 
+		catch (ExpiredJwtException e) {
+            // This is specifically where the 5-minute timeout is caught
+            throw new RuntimeException("OTP has expired. Please request a new one.");
+            }
+           catch (RuntimeException e) {
+	        // This will catch "OTP has expired", "Invalid OTP", etc
+	    	e.printStackTrace();
+	    	throw new RuntimeException(e.getMessage());
+//	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+	    }
+	}
+	@Transactional
+	@Override
+	public String UpdateUserEmail(OtpVerificationRequestDTO request,String verificationToken,String userOldEmail) throws Exception {
+		
+		try {
+	        otpJwtService.validateOtpToken(
+	        		verificationToken, 
+	        		   request.getEmail(), 
+	   	            request.getOtp()
+	        );
+
+	        
+	        UserInfo user=  userRepo.findByUserEmail(userOldEmail)
+	        		.orElseThrow(() -> new RuntimeException("User not found for: " +userOldEmail));
+	        user.setUserEmail(request.getEmail());
+	        System.out.println(user+"-----------------0000000000000000000");
+	        userRepo.saveAndFlush(user);
+	        System.out.println(user+"-----------------0000000000000000000");
+	        return jwtService.generateToken(user.getUserEmail());	
+
+
+	    } 
+		catch (ExpiredJwtException e) {
+            // This is specifically where the 5-minute timeout is caught
+            throw new RuntimeException("OTP has expired. Please request a new one.");
+            }
+           catch (RuntimeException e) {
+	        // This will catch "OTP has expired", "Invalid OTP", etc
+	    	e.printStackTrace();
+	    	throw new RuntimeException(e.getMessage());
+//	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+	    }
+	}
 	@Transactional
 	@Override
 	public String UpdateUserPassword(OtpVerificationRequestDTO request,String verificationToken) throws Exception {

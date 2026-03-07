@@ -5,14 +5,14 @@ import java.security.Principal;
 //
 //import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.health.pojo.UserInfo;
-import com.health.pojo.UserProfileData;
 import com.health.daoImpl.UserInfoDaoImpl;
 import com.health.dto.UserInfoResponseDTO;
 
@@ -41,11 +41,24 @@ public class UserInfoController {
 		return ResponseEntity.ok(userDto);
 	}
 	
-	@PostMapping("/userProfileDetails")
-	public void dataa(@RequestBody UserProfileData ud,Principal principal ) throws Exception {
-//		UserInfo user =userDaoImpl.getUserAccount(principal.getName());
+	@DeleteMapping("/userAccountDelete")
+	public ResponseEntity deleterUser(@RequestBody String email ) throws Exception {
+		Boolean user =userDaoImpl.DeleteUserAccount(email);
 		
+		return ResponseEntity.ok(user);
+
 	}
+	
+	@PutMapping("/updateUserName")
+	public ResponseEntity UpdateUserName(@RequestBody String Username,Principal principal ) throws Exception {
+		Boolean userinfo =userDaoImpl.UpdateUserName(principal.getName(), Username);
+		UserInfo user =userDaoImpl.getUserAccount(principal.getName());
+
+		UserInfoResponseDTO userDto= new UserInfoResponseDTO(user.getUserName(),user.getUserEmail(), user.getRole());
+		return ResponseEntity.ok(userDto);
+
+	}
+	
 	
 
 }

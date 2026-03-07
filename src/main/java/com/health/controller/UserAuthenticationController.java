@@ -3,6 +3,7 @@ package com.health.controller;
 import java.io.IOException;
 import java.security.Principal;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.UserInfoDaoImpl;
@@ -30,12 +30,10 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequestMapping("/api/auth")
 public class UserAuthenticationController {
 	
-	
+	@Autowired
 	private UserInfoDaoImpl userDaoImpl;
 	
-	public UserAuthenticationController(UserInfoDaoImpl userDaoImpl) {
-		this.userDaoImpl = userDaoImpl;
-	}
+	
 	private void setCookieForLogin(HttpServletResponse response, String token) {
         Cookie jwtCookie = new Cookie("accessToken", token);
         jwtCookie.setHttpOnly(true); // Secure from XSS
@@ -126,19 +124,21 @@ public class UserAuthenticationController {
 	@PostMapping("/getOtp")
 	public ResponseEntity<?> sendOtp(@RequestBody OtpVerificationRequestDTO req,HttpServletResponse response){
 		try {
-			System.out.println(req.getVal().equals("ForgotPassword")+"111111111111111111"+req);
 
 			if(getOtpType.ForgotPassword.equals(req.getVal())) {
 			String token= userDaoImpl.sendOtpforUpdatePassword(req);
-			System.out.println(req.getVal().equals("ForgotPassword")+"111111111111111111"+req);
 
 			setCookieForOtpForforgotPassword(response, token);
 			return ResponseEntity.ok("Otp sent");
 			}
 			if(getOtpType.verifyEmail.equals(req.getVal())) {
-				System.out.println(req.getVal().equals("ForgotPassword")+"111111111111111111"+req);
 				String token= userDaoImpl.sendOtpforVerifyEmail(req);
 			setCookieForOtpForverifyemail(response, token);
+			return ResponseEntity.ok("Otp sent");
+				}
+			if(getOtpType.UpdateEmail.equals(req.getVal())) {
+				String token= userDaoImpl.sendOtpforUpdatePassword(req);
+				setCookieForOtpForforgotPassword(response, token);
 			return ResponseEntity.ok("Otp sent");
 				}
 			return ResponseEntity.badRequest().body("Otp not sent");
@@ -159,11 +159,14 @@ public class UserAuthenticationController {
 	        Principal principal,HttpServletResponse response){
 		try {
             System.out.println(verificationToken);
-		    Boolean token=userDaoImpl.verifyOtptoUpdatePassword(re,verificationToken);
+		    Boolean token=userDaoImpl.verifyOtp(re,verificationToken);
 //		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
 //			setCookieForLogin(response, token);
-			
-			return ResponseEntity.ok("Otp being verified");
+			if(token) {
+				return ResponseEntity.ok("Otp  verified");
+
+			}
+			return ResponseEntity.badRequest().body("Otp not verified");
 			
 		}
 		catch (ExpiredJwtException e) {
@@ -180,7 +183,7 @@ public class UserAuthenticationController {
 	@PutMapping("/UpdatePassword")
 	public ResponseEntity<?> UpdateUserPassword(@RequestBody OtpVerificationRequestDTO re, @CookieValue(value  = "OtpVerifyToken", required = false) String verificationToken ,Principal principal,HttpServletResponse response){
 		try {
-		    Boolean token=userDaoImpl.verifyOtptoUpdatePassword(re,verificationToken);
+		    Boolean token=userDaoImpl.verifyOtp(re,verificationToken);
 //		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
 //			setCookieForLogin(response, token);
 		    if(token) {
@@ -203,7 +206,33 @@ public class UserAuthenticationController {
                     .body("Exception occurred: " + e.getMessage());
 		}
 	}
-	
+
+	@PutMapping("/UpdateEmail")
+	public ResponseEntity<?> UpdateUserEmail(@RequestBody OtpVerificationRequestDTO re, @CookieValue(value  = "OtpVerifyToken", required = false) String verificationToken ,String oldEmail,HttpServletResponse response){
+		try {
+		    Boolean token=userDaoImpl.verifyOtp(re,verificationToken);
+//		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
+//			setCookieForLogin(response, token);
+		    if(token) {
+		    	String o=userDaoImpl.UpdateUserEmail(re, verificationToken, oldEmail);
+	        	setCookieForLogin(response, o);
+				return ResponseEntity.ok("email updated");
+
+		    }
+			return ResponseEntity.badRequest().body("not updated");
+			
+		}
+		catch (ExpiredJwtException e) {
+            // This is specifically where the 5-minute timeout is caught
+//            throw new RuntimeException("OTP has expired. Please request a new one.");
+    		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Exception occurred: " + e.getMessage());
+        }catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Exception occurred: " + e.getMessage());
+		}
+	}
 	
 
 }

@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 //import java.util.Optional;
 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +17,6 @@ import com.health.dto.MealResponseDTO;
 import com.health.dto.ParticularTimeRequestDTO;
 import com.health.dto.ParticularTimeResponseDTO;
 import com.health.dto.UserProfileDataDTO;
-import com.health.dto.WalkingEntryRequestDTO;
 import com.health.dto.WalkingResponseDTO;
 import com.health.dto.WaterResponseDTO;
 import com.health.dto.WorkoutResponseDTO;
@@ -120,8 +120,12 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
             System.out.println("======hi8899999========"+summary+"==============");
             return summary;
 
-        } catch (Exception e) {
-            throw new IllegalAccessError("Exception occured:"+e.getMessage());
+        }catch (IllegalAccessError e) {
+            DashboardDTO summary = new DashboardDTO();
+        	return summary;       
+        	}
+		catch (Exception e) {
+            throw new IllegalAccessException("Exception occured:"+e.getMessage());
         }
 	}
 	

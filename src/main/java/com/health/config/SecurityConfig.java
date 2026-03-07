@@ -74,8 +74,10 @@ public class SecurityConfig {
                 .requestMatchers(
                         "/api/auth/**",
                         "/oauth2/**",
-                        "/login/oauth2/**"                )
+                        "/login/oauth2/**"               
+                        )
                 .permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated() // Protect all other API data
                 .anyRequest().authenticated())
         
