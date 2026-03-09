@@ -17,6 +17,7 @@ import com.health.services.MyUserDetailsServices;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -39,7 +40,8 @@ public class JwtFilter extends OncePerRequestFilter {
         // 1. EXTRACT TOKEN FROM COOKIES
         // Instead of the Authorization header, we look for our "accessToken" cookie
         if (request.getCookies() != null) {
-            for (jakarta.servlet.http.Cookie cookie : request.getCookies()) {
+        	System.out.println("Authorization Header: " + request.getHeader("Authorization"));
+            for (Cookie cookie : request.getCookies()) {
                 if ("accessToken".equals(cookie.getName())) {
                     jwtToken = cookie.getValue();
                     break;
