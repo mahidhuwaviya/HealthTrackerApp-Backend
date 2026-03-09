@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.security.Principal;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -35,28 +37,35 @@ public class UserAuthenticationController {
 	
 	
 	private void setCookieForLogin(HttpServletResponse response, String token) {
-        Cookie jwtCookie = new Cookie("accessToken", token);
-        jwtCookie.setHttpOnly(true); // Secure from XSS
-        jwtCookie.setSecure(true);  // Set to true in production (HTTPS)
-        jwtCookie.setPath("/");      // Global path
-        jwtCookie.setMaxAge(24 * 60 * 60); // 1 day expiration
-        response.addCookie(jwtCookie);
+        ResponseCookie cookie = ResponseCookie.from("accessToken", token)
+                .httpOnly(true)
+                .secure(true)    // Required for SameSite=None
+                .path("/")
+                .maxAge(24 * 60 * 60)
+                .sameSite("None") // FIX: Allows Vercel to talk to Render
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        
     }
 	private void setCookieForOtpForforgotPassword(HttpServletResponse response, String token) {
-        Cookie jwtCookie = new Cookie("OtpVerifyToken", token);
-        jwtCookie.setHttpOnly(true); // Secure from XSS
-        jwtCookie.setSecure(true);  // Set to true in production (HTTPS)
-        jwtCookie.setPath("/");      // Global path
-        jwtCookie.setMaxAge(3 * 60); // 1 day expiration
-        response.addCookie(jwtCookie);
+		ResponseCookie cookie = ResponseCookie.from("OtpVerifyToken", token)
+	            .httpOnly(true)
+	            .secure(true)
+	            .path("/")
+	            .maxAge(3 * 60)
+	            .sameSite("None") // FIX
+	            .build();
+	    response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 	private void setCookieForOtpForverifyemail(HttpServletResponse response, String token) {
-        Cookie jwtCookie = new Cookie("OtpVerifyToken", token);
-        jwtCookie.setHttpOnly(true); // Secure from XSS
-        jwtCookie.setSecure(true);  // Set to true in production (HTTPS)
-        jwtCookie.setPath("/");      // Global path
-        jwtCookie.setMaxAge(1* 60); // 1 day expiration
-        response.addCookie(jwtCookie);
+		ResponseCookie cookie = ResponseCookie.from("OtpVerifyToken", token)
+	            .httpOnly(true)
+	            .secure(true)
+	            .path("/")
+	            .maxAge(1 * 60)
+	            .sameSite("None") // FIX
+	            .build();
+	    response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
 
