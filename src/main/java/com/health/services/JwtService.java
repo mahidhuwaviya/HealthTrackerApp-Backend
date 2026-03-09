@@ -24,7 +24,7 @@ public class JwtService {
 	
 
 	
-	@Value("${app.SecretKey}")
+	@Value("${app.secretkey}")
 	private String secretKey;
 
 	public String generateToken(String UserName) {
