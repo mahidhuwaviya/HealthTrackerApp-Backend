@@ -191,7 +191,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 
 	@Override
 	public String sendOtpforUpdatePassword(OtpVerificationRequestDTO req) throws Exception {
-		 if (userRepo.findByUserEmail(req.getEmail()).isPresent()) {
+		 if (!userRepo.findByUserEmail(req.getEmail()).isPresent()) {
 	            throw new IllegalArgumentException("UserEmail Already Exists");
 	        }
 //		String otpToSend= otpJwtService.generateOtp();
