@@ -76,7 +76,9 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	public String createUserAccount(@RequestBody UserInfoRequestDTO u) throws Exception {
 	
 //	    	System.out.println("user infor is::"+u);
-	        
+	        System.out.println(u);
+			String cleanEmail = u.getUserEmail().trim();
+
 	        // 1. Check if email exists (409 Conflict is better than 200)
 	        if (userRepo.findByUserEmail(u.getUserEmail()).isPresent()) {
 	            throw new IllegalArgumentException("UserEmail Already Exists");
@@ -97,7 +99,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	        // 3. Success Logic
 	        String hashPass = passwordEncoder.encode(u.getPassword());
 //	        System.out.println(hashPass+u.getPassword());
-	        UserInfo user = new UserInfo(u.getUserEmail(),u.getUserName(),hashPass);
+	        UserInfo user = new UserInfo(cleanEmail,cleanEmail.split("@")[0],hashPass);
 	        UserInfo savedUser = userRepo.save(user);
 	
 	        // 201 Created is the standard for new accounts
@@ -207,19 +209,19 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	        }
 //		String otpToSend= otpJwtService.generateOtp();
 //		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
-		emailService.sendOtpEmailForVerifyEmailToOldEmails(req.getEmail());
-		return "email sent";
-	}
-	@Override
-	public String sendOtpforVerifyNewEmail(OtpVerificationRequestDTO req) throws Exception {
-		 if (userRepo.findByUserEmail(req.getEmail()).isPresent()) {
-	            throw new IllegalArgumentException("UserEmail Exists");
-	        }
-//		String otpToSend= otpJwtService.generateOtp();
-//		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
 		emailService.sendOtpEmailForVerifyEmailToNewEmails(req.getEmail());
 		return "email sent";
 	}
+//	@Override
+//	public String sendOtpforVerifyNewEmail(OtpVerificationRequestDTO req) throws Exception {
+//		 if (userRepo.findByUserEmail(req.getEmail()).isPresent()) {
+//	            throw new IllegalArgumentException("UserEmail Exists");
+//	        }
+////		String otpToSend= otpJwtService.generateOtp();
+////		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
+//		emailService.sendOtpEmailForVerifyEmailToNewEmails(req.getEmail());
+//		return "email sent";
+//	}
 //
 //	@Override
 //	public Boolean verifyOtpforNewEmail(OtpVerificationRequestDTO request,String verificationToken) throws Exception {

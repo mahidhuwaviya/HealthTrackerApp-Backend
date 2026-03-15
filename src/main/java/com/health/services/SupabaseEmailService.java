@@ -19,33 +19,33 @@ public class SupabaseEmailService {
     @Value("${supabase.anon.key}")
     private String supabaseKey;
 
-    public void sendOtpEmailForVerifyEmailToOldEmails(String email) {
-        // Construct the full URL for OTP
-        String otpUrl = supabaseBaseUrl + "/auth/v1/otp";
-        
-        RestTemplate restTemplate = new RestTemplate();
-
-        // Prepare Headers
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.set("apikey", supabaseKey);
-        headers.set("Authorization", "Bearer " + supabaseKey);
-
-        // Prepare Body (Corrected: Use .put instead of .add)
-        Map<String, Object> body = new HashMap<>();
-        body.put("email", email);
-        body.put("type", "recovery");
-        body.put("create_user", false); // false for password reset, true for signup
-
-        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
-
-        try {
-            ResponseEntity<String> response = restTemplate.postForEntity(otpUrl, request, String.class);
-            System.out.println("Supabase OTP Response: " + response.getStatusCode());
-        } catch (Exception e) {
-            throw new RuntimeException("Supabase Auth Error: " + e.getMessage());
-        }
-    }
+//    public void sendOtpEmailForVerifyEmailToOldEmails(String email) {
+//        // Construct the full URL for OTP
+//        String otpUrl = supabaseBaseUrl + "/auth/v1/otp";
+//        
+//        RestTemplate restTemplate = new RestTemplate();
+//
+//        // Prepare Headers
+//        HttpHeaders headers = new HttpHeaders();
+//        headers.setContentType(MediaType.APPLICATION_JSON);
+//        headers.set("apikey", supabaseKey);
+//        headers.set("Authorization", "Bearer " + supabaseKey);
+//
+//        // Prepare Body (Corrected: Use .put instead of .add)
+//        Map<String, Object> body = new HashMap<>();
+//        body.put("email", email);
+//        body.put("type", "recovery");
+//        body.put("create_user", false); // false for password reset, true for signup
+//
+//        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+//
+//        try {
+//            ResponseEntity<String> response = restTemplate.postForEntity(otpUrl, request, String.class);
+//            System.out.println("Supabase OTP Response: " + response.getStatusCode());
+//        } catch (Exception e) {
+//            throw new RuntimeException("Supabase Auth Error: " + e.getMessage());
+//        }
+//    }
     
     public void sendOtpEmailForVerifyEmailToNewEmails(String email) {
         // Construct the full URL for OTP

@@ -89,14 +89,16 @@ public class UserAuthenticationController {
 	
 	
 	@PostMapping("/userRegistration")
-	public ResponseEntity<?> userAccountCreate(@RequestBody  UserInfoRequestDTO u,HttpServletResponse response) {
+	public ResponseEntity<?> userAccountCreate(@RequestBody  OtpVerificationRequestDTO u,HttpServletResponse response) {
 		try {
 //			System.out.println("i'm here");
 //			if (u.getUserName() == null || u.getUserName().isBlank()) {
 //				String username = u.getUserEmail().split("@")[0];
 //			    u.setUserName(username);
-//			}
-			String token= userDaoImpl.createUserAccount(u) ;
+//		
+			System.out.println(u);
+			UserInfoRequestDTO us= new UserInfoRequestDTO(u.getEmail(),u.getPassword());
+			String token= userDaoImpl.createUserAccount(us) ;
 			setCookieForLogin(response, token);
 			return ResponseEntity.ok("Registration successful");
 			
@@ -228,7 +230,7 @@ public class UserAuthenticationController {
 ////			setCookieForLogin(response, token);
 //		    if(token) {
 		    	String o=userDaoImpl.UpdateUserEmail(re, verificationToken, oldEmail);
-	        	setCookieForLogin(response, o);
+//	        	setCookieForLogin(response, o);
 				return ResponseEntity.ok("email updated");
 
 //		    }

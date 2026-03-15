@@ -56,5 +56,11 @@ public class UserInfoRequestDTO {
 		this.userName = userName;
 		this.password = password;
 	}
+
+	@Override
+	public String toString() {
+		return "UserInfoRequestDTO [userEmail=" + userEmail + ", userName=" + userName + ", password=" + password
+				+ ", role=" + role + "]";
+	}
 	
 }

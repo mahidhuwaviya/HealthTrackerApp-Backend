@@ -20,7 +20,7 @@ public interface UserInfoDao {
 	public String UpdateUserEmail(OtpVerificationRequestDTO request,String verificationToken,String userNewEmail) throws Exception;
 	public String UpdateUserPassword(OtpVerificationRequestDTO request,String verificationToken) throws Exception;
 	
-	public String sendOtpforVerifyNewEmail(OtpVerificationRequestDTO req) throws Exception;
+//	public String sendOtpforVerifyNewEmail(OtpVerificationRequestDTO req) throws Exception;
 	public String sendOtpforVerifyEmail(OtpVerificationRequestDTO request)throws Exception;
 	public String sendOtpforUpdatePassword(OtpVerificationRequestDTO request)throws Exception;
 //	public Boolean verifyOtpforNewEmail(OtpVerificationRequestDTO request,String verificationToken)throws Exception;
