@@ -99,7 +99,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	        // 3. Success Logic
 	        String hashPass = passwordEncoder.encode(u.getPassword());
 //	        System.out.println(hashPass+u.getPassword());
-	        UserInfo user = new UserInfo(cleanEmail,cleanEmail.split("@")[0],hashPass);
+	        UserInfo user = new UserInfo(cleanEmail.split("@")[0],cleanEmail,hashPass);
 	        UserInfo savedUser = userRepo.save(user);
 	
 	        // 201 Created is the standard for new accounts
@@ -163,7 +163,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	@Override // there is a alternate method
 	public String UserLoginUsingOauth(String userEmail ) throws Exception{
 		String cleanEmail = userEmail.trim();
-	System.out.println(cleanEmail);
+	System.out.println("emajgkagnj"+cleanEmail);
 	Optional<UserInfo> existingUser = userRepo.findByUserEmail(cleanEmail);
 			if(existingUser.isPresent()) {
 				String token = jwtService.generateToken(userEmail);
@@ -174,7 +174,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 //				newUser.setUserEmail(userEmail);
 //				newUser.setUserName(userEmail.split("@")[0]);
 //				newUser.setUserPasswordHash(outhSecretPasswordforNewUsers);
-				UserInfoRequestDTO newUser= new UserInfoRequestDTO(cleanEmail.split("@")[0],userEmail,outhSecretPasswordforNewUsers);
+				UserInfoRequestDTO newUser= new UserInfoRequestDTO(cleanEmail,cleanEmail.split("@")[0],outhSecretPasswordforNewUsers);
 				createUserAccount(newUser);
 				String token = jwtService.generateToken(cleanEmail);
 		        return token;
