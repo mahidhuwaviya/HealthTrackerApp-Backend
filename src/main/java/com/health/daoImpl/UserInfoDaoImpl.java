@@ -3,6 +3,8 @@ package com.health.daoImpl;
 
 
 
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -22,9 +24,12 @@ import com.health.dto.UserInfoRequestDTO;
 import com.health.pojo.UserInfo;
 import com.health.pojo.UserPrincipal;
 import com.health.repo.UserInfoRepo;
-import com.health.services.EmailService;
 import com.health.services.JwtService;
-import com.health.services.OtpJwtService;
+import com.health.services.SupabaseEmailService;
+
+//import com.health.services.EmailService;
+//import com.health.services.OtpJwtService;
+//import com.health.services.SendGridEmailService;
 
 import io.jsonwebtoken.ExpiredJwtException;
 
@@ -57,11 +62,11 @@ public class UserInfoDaoImpl implements UserInfoDao {
     @Lazy
     private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private OtpJwtService otpJwtService;
+//    @Autowired
+//    private OtpJwtService otpJwtService;
 
     @Autowired
-    private EmailService emailService;
+    private SupabaseEmailService emailService;
 
 
    
@@ -92,7 +97,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	        // 3. Success Logic
 	        String hashPass = passwordEncoder.encode(u.getPassword());
 //	        System.out.println(hashPass+u.getPassword());
-	        UserInfo user = new UserInfo(u.getUserName(),u.getUserEmail(),hashPass);
+	        UserInfo user = new UserInfo(u.getUserEmail(),u.getUserName(),hashPass);
 	        UserInfo savedUser = userRepo.save(user);
 	
 	        // 201 Created is the standard for new accounts
@@ -155,23 +160,24 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	
 	@Override // there is a alternate method
 	public String UserLoginUsingOauth(String userEmail ) throws Exception{
-	
-			if(userRepo.findByUserEmail(userEmail).isPresent()) {
+		String cleanEmail = userEmail.trim();
+	System.out.println(cleanEmail);
+	Optional<UserInfo> existingUser = userRepo.findByUserEmail(cleanEmail);
+			if(existingUser.isPresent()) {
 				String token = jwtService.generateToken(userEmail);
 		        return token;
 			}
-			else if (userRepo.findByUserEmail(userEmail).isEmpty()) {
 //				System.out.println("i ma herer "+ userEmail);
 //				UserInfo newUser= new UserInfo();
 //				newUser.setUserEmail(userEmail);
 //				newUser.setUserName(userEmail.split("@")[0]);
 //				newUser.setUserPasswordHash(outhSecretPasswordforNewUsers);
-				UserInfoRequestDTO newUser= new UserInfoRequestDTO(userEmail.split("@")[0],userEmail,outhSecretPasswordforNewUsers);
+				UserInfoRequestDTO newUser= new UserInfoRequestDTO(cleanEmail.split("@")[0],userEmail,outhSecretPasswordforNewUsers);
 				createUserAccount(newUser);
-				String token = jwtService.generateToken(userEmail);
+				String token = jwtService.generateToken(cleanEmail);
 		        return token;
-			}
-	        throw new IllegalArgumentException( "SomeIssue Occure in OAuth");
+			
+//	        throw new IllegalArgumentException( "SomeIssue Occure in OAuth");
 		
 	}
 
@@ -185,13 +191,13 @@ public class UserInfoDaoImpl implements UserInfoDao {
 
 	@Override
 	public String sendOtpforUpdatePassword(OtpVerificationRequestDTO req) throws Exception {
-		 if (!userRepo.findByUserEmail(req.getEmail()).isPresent()) {
-	            throw new IllegalArgumentException("UserEmail Dosen't Exists");
+		 if (userRepo.findByUserEmail(req.getEmail()).isPresent()) {
+	            throw new IllegalArgumentException("UserEmail Already Exists");
 	        }
-		String otpToSend= otpJwtService.generateOtp();
-		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
-		emailService.sendOtpEmailForForgotPassword(req.getEmail(), otpToSend);
-		return jwtTokentoSend;
+//		String otpToSend= otpJwtService.generateOtp();
+//		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
+		emailService.sendOtpEmailForForgotPassword(req.getEmail());
+		return "email sent";
 		
 	}
 	@Override
@@ -199,75 +205,36 @@ public class UserInfoDaoImpl implements UserInfoDao {
 		 if (userRepo.findByUserEmail(req.getEmail()).isPresent()) {
 	            throw new IllegalArgumentException("UserEmail Exists");
 	        }
-		String otpToSend= otpJwtService.generateOtp();
-		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
-		emailService.sendOtpEmailForVerifyEmail(req.getEmail(), otpToSend);
-		return jwtTokentoSend;
+//		String otpToSend= otpJwtService.generateOtp();
+//		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
+		emailService.sendOtpEmailForVerifyEmailToOldEmails(req.getEmail());
+		return "email sent";
 	}
 	@Override
 	public String sendOtpforVerifyNewEmail(OtpVerificationRequestDTO req) throws Exception {
 		 if (userRepo.findByUserEmail(req.getEmail()).isPresent()) {
 	            throw new IllegalArgumentException("UserEmail Exists");
 	        }
-		String otpToSend= otpJwtService.generateOtp();
-		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
-		emailService.sendOtpEmailForVerifyEmail(req.getEmail(), otpToSend);
-		return jwtTokentoSend;
+//		String otpToSend= otpJwtService.generateOtp();
+//		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
+		emailService.sendOtpEmailForVerifyEmailToNewEmails(req.getEmail());
+		return "email sent";
 	}
-
-	@Override
-	public Boolean verifyOtp(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
-		
-		try {
-	        otpJwtService.validateOtpToken(
-	        		verificationToken, 
-	            request.getEmail(), 
-	            request.getOtp()
-	            );
-	        System.out.println(request+"kngs8888888888888888888888000000000000-----------------------------------------------------------------");
-	        return true;
-
-	        
-//	        UserInfo user=  userRepo.findByUserEmail(request.email())
-//	        		.orElseThrow(()->new IllegalAccessError());
-//	        String passTpUpdate= passwordEncoder.encode(request.newPassword());
-//	        user.setUserPasswordHash(passTpUpdate);
-//	        userRepo.save(user);
-//	        		jwtService.generateToken(user.getUserEmail());	
-
-
-	    } 
-		catch (ExpiredJwtException e) {
-            // This is specifically where the 5-minute timeout is caught
-            throw new RuntimeException("OTP has expired. Please request a new one.");
-            }
-           catch (RuntimeException e) {
-	        // This will catch "OTP has expired", "Invalid OTP", etc
-	    	e.printStackTrace();
-	    	throw new RuntimeException(e.getMessage());
-//	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-	    }
-	}
-
+//
 //	@Override
-//	public Boolean verifyOtptoUpdateEmail(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
+//	public Boolean verifyOtpforNewEmail(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
 //		
 //		try {
-//	        otpJwtService.validateOtpToken(
-//	        		verificationToken, 
-//	            request.getEmail(), 
-//	            request.getOtp()
-//	            );
+////	        otpJwtService.validateOtpToken(
+////	        		verificationToken, 
+////	            request.getEmail(), 
+////	            request.getOtp()
+////	            );
+////			Boolean isVerified=emailService.verifyOtptoNew(request.getEmail(),request.getOtp());
 //	        System.out.println(request+"kngs8888888888888888888888000000000000-----------------------------------------------------------------");
-//	        return true;
+//	        return isVerified;
 //
 //	        
-////	        UserInfo user=  userRepo.findByUserEmail(request.email())
-////	        		.orElseThrow(()->new IllegalAccessError());
-////	        String passTpUpdate= passwordEncoder.encode(request.newPassword());
-////	        user.setUserPasswordHash(passTpUpdate);
-////	        userRepo.save(user);
-////	        		jwtService.generateToken(user.getUserEmail());	
 //
 //
 //	    } 
@@ -282,6 +249,30 @@ public class UserInfoDaoImpl implements UserInfoDao {
 ////	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
 //	    }
 //	}
+//	@Override
+//	public Boolean verifyOtpforOldEmail(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
+//		
+//		try {
+//
+//			Boolean isVerified=emailService.verifyOtptoOld(request.getEmail(),request.getOtp());
+//	        System.out.println(request+"kngs8888888888888888888888000000000000-----------------------------------------------------------------");
+//	        return isVerified;
+//
+//	       
+//
+//	    } 
+//		catch (ExpiredJwtException e) {
+//            // This is specifically where the 5-minute timeout is caught
+//            throw new RuntimeException("OTP has expired. Please request a new one.");
+//            }
+//           catch (RuntimeException e) {
+//	        // This will catch "OTP has expired", "Invalid OTP", etc
+//	    	e.printStackTrace();
+//	    	throw new RuntimeException(e.getMessage());
+////	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+//	    }
+//	}
+
 	
 	@Transactional
 	@Override
@@ -313,11 +304,12 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	public String UpdateUserEmail(OtpVerificationRequestDTO request,String verificationToken,String userOldEmail) throws Exception {
 		
 		try {
-	        otpJwtService.validateOtpToken(
-	        		verificationToken, 
-	        		   request.getEmail(), 
-	   	            request.getOtp()
-	        );
+//	        otpJwtService.validateOtpToken(
+//	        		verificationToken, 
+//	        		   request.getEmail(), 
+//	   	            request.getOtp()
+//	        );
+			
 
 	        
 	        UserInfo user=  userRepo.findByUserEmail(userOldEmail)
@@ -346,11 +338,14 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	public String UpdateUserPassword(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
 		
 		try {
-	        otpJwtService.validateOtpToken(
-	        		verificationToken, 
-	        		   request.getEmail(), 
-	   	            request.getOtp()
-	        );
+//	        otpJwtService.validateOtpToken(
+//	        		verificationToken, 
+//	        		   request.getEmail(), 
+//	   	            request.getOtp()
+//	        );
+			Boolean isVerified=emailService.verifyOtptoOld(request.getEmail(),request.getOtp());
+	        System.out.println(request+"kngs8888888888888888888888000000000000-----------------------------------------------------------------");
+//	        return isVerified;
 
 	        
 	        UserInfo user=  userRepo.findByUserEmail(request.getEmail())

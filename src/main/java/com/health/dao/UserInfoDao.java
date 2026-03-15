@@ -23,8 +23,8 @@ public interface UserInfoDao {
 	public String sendOtpforVerifyNewEmail(OtpVerificationRequestDTO req) throws Exception;
 	public String sendOtpforVerifyEmail(OtpVerificationRequestDTO request)throws Exception;
 	public String sendOtpforUpdatePassword(OtpVerificationRequestDTO request)throws Exception;
-	public Boolean verifyOtp(OtpVerificationRequestDTO request,String verificationToken)throws Exception;
-//	public Boolean verifyOtptoUpdatePassword(OtpVerificationRequestDTO request,String verificationToken)throws Exception;
+//	public Boolean verifyOtpforNewEmail(OtpVerificationRequestDTO request,String verificationToken)throws Exception;
+//	public Boolean verifyOtpforOldEmail(OtpVerificationRequestDTO request,String verificationToken)throws Exception;
 
 //	public Boolean verifyOtptoUpdateEmail(OtpVerificationRequestDTO request,String verificationToken) throws Exception ;
 

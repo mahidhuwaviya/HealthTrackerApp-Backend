@@ -50,11 +50,11 @@ public class UserInfoRequestDTO {
 		this.password = password;
 	}
 
-	public UserInfoRequestDTO(String userEmail, String userName, String role) {
+	public UserInfoRequestDTO(String userEmail, String userName, String password) {
 		super();
 		this.userEmail = userEmail;
 		this.userName = userName;
-		this.role = role;
+		this.password = password;
 	}
 	
 }

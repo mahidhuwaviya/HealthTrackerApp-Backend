@@ -25,7 +25,6 @@ import com.health.pojo.UserInfo;
 import com.health.pojo.enums.getOtpType;
 
 import io.jsonwebtoken.ExpiredJwtException;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
@@ -47,26 +46,26 @@ public class UserAuthenticationController {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         
     }
-	private void setCookieForOtpForforgotPassword(HttpServletResponse response, String token) {
-		ResponseCookie cookie = ResponseCookie.from("OtpVerifyToken", token)
-	            .httpOnly(true)
-	            .secure(true)
-	            .path("/")
-	            .maxAge(3 * 60)
-	            .sameSite("None") // FIX
-	            .build();
-	    response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-    }
-	private void setCookieForOtpForverifyemail(HttpServletResponse response, String token) {
-		ResponseCookie cookie = ResponseCookie.from("OtpVerifyToken", token)
-	            .httpOnly(true)
-	            .secure(true)
-	            .path("/")
-	            .maxAge(1 * 60)
-	            .sameSite("None") // FIX
-	            .build();
-	    response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-    }
+//	private void setCookieForOtpForforgotPassword(HttpServletResponse response, String token) {
+//		ResponseCookie cookie = ResponseCookie.from("OtpVerifyToken", token)
+//	            .httpOnly(true)
+//	            .secure(true)
+//	            .path("/")
+//	            .maxAge(3 * 60)
+//	            .sameSite("None") // FIX
+//	            .build();
+//	    response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+//    }
+//	private void setCookieForOtpForverifyemail(HttpServletResponse response, String token) {
+//		ResponseCookie cookie = ResponseCookie.from("OtpVerifyToken", token)
+//	            .httpOnly(true)
+//	            .secure(true)
+//	            .path("/")
+//	            .maxAge(1 * 60)
+//	            .sameSite("None") // FIX
+//	            .build();
+//	    response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+//    }
 
 
 	
@@ -137,17 +136,17 @@ public class UserAuthenticationController {
 			if(getOtpType.ForgotPassword.equals(req.getVal())) {
 			String token= userDaoImpl.sendOtpforUpdatePassword(req);
 
-			setCookieForOtpForforgotPassword(response, token);
+//			setCookieForOtpForforgotPassword(response, token);
 			return ResponseEntity.ok("Otp sent");
 			}
 			if(getOtpType.verifyEmail.equals(req.getVal())) {
 				String token= userDaoImpl.sendOtpforVerifyEmail(req);
-			setCookieForOtpForverifyemail(response, token);
+//			setCookieForOtpForverifyemail(response, token);
 			return ResponseEntity.ok("Otp sent");
 				}
 			if(getOtpType.UpdateEmail.equals(req.getVal())) {
 				String token= userDaoImpl.sendOtpforUpdatePassword(req);
-				setCookieForOtpForforgotPassword(response, token);
+//				setCookieForOtpForforgotPassword(response, token);
 			return ResponseEntity.ok("Otp sent");
 				}
 			return ResponseEntity.badRequest().body("Otp not sent");
@@ -162,54 +161,59 @@ public class UserAuthenticationController {
                     .body("Exception occurred: " + e.getMessage());
 		}
 	}
-	@PostMapping("/verifyOtp")
-	public ResponseEntity<?> verifyOtp(@RequestBody OtpVerificationRequestDTO re,
-			@CookieValue(value  = "OtpVerifyToken", required = false) String verificationToken ,
-	        Principal principal,HttpServletResponse response){
-		try {
-            System.out.println(verificationToken);
-		    Boolean token=userDaoImpl.verifyOtp(re,verificationToken);
-//		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
-//			setCookieForLogin(response, token);
-			if(token) {
-				return ResponseEntity.ok("Otp  verified");
-
-			}
-			return ResponseEntity.badRequest().body("Otp not verified");
-			
-		}
-		catch (ExpiredJwtException e) {
-            // This is specifically where the 5-minute timeout is caught
-//            throw new RuntimeException("OTP has expired. Please request a new one.");
-    		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Exception occurred: " + e.getMessage());
-        }catch (Exception e) {
-			e.printStackTrace();
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Exception occurred: " + e.getMessage());
-		}
-	}
+//	@PostMapping("/verifyOtp")
+//	public ResponseEntity<?> verifyOtp(@RequestBody OtpVerificationRequestDTO re,
+//			@CookieValue(value  = "OtpVerifyToken", required = false) String verificationToken ,
+//	        Principal principal,HttpServletResponse response){
+//		try {
+//            System.out.println(verificationToken);
+//		    Boolean token=userDaoImpl.verifyOtp(re,verificationToken);
+////		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
+////			setCookieForLogin(response, token);
+//			if(token) {
+//				return ResponseEntity.ok("Otp  verified");
+//
+//			}
+//			return ResponseEntity.badRequest().body("Otp not verified");
+//			
+//		}
+//		catch (ExpiredJwtException e) {
+//            // This is specifically where the 5-minute timeout is caught
+////            throw new RuntimeException("OTP has expired. Please request a new one.");
+//    		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//                    .body("Exception occurred: " + e.getMessage());
+//        }catch (Exception e) {
+//			e.printStackTrace();
+//			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                    .body("Exception occurred: " + e.getMessage());
+//		}
+//	}
 	@PutMapping("/UpdatePassword")
 	public ResponseEntity<?> UpdateUserPassword(@RequestBody OtpVerificationRequestDTO re, @CookieValue(value  = "OtpVerifyToken", required = false) String verificationToken ,Principal principal,HttpServletResponse response){
 		try {
-		    Boolean token=userDaoImpl.verifyOtp(re,verificationToken);
+//		    Boolean token=userDaoImpl.verifyOtpforOldEmail(re,verificationToken);
 //		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
 //			setCookieForLogin(response, token);
-		    if(token) {
-		    	userDaoImpl.UpdateUserPassword(re, verificationToken);
-				return ResponseEntity.ok("passsword updated");
+//		    if(token) {
+			String newToken = userDaoImpl.UpdateUserPassword(re, verificationToken);
+			return ResponseEntity.ok("passsword updated");
 
-		    }
+//		    }
 			
-			return ResponseEntity.badRequest().body("not updated");
+//			return ResponseEntity.badRequest().body("not updated");
 			
 		}
+		
 		catch (ExpiredJwtException e) {
             // This is specifically where the 5-minute timeout is caught
 //            throw new RuntimeException("OTP has expired. Please request a new one.");
     		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Exception occurred: " + e.getMessage());
-        }catch (Exception e) {
+        }
+		catch (RuntimeException e) {
+	        // This will catch "Supabase Auth Error" or "User not found"
+	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+	    }catch (Exception e) {
 			e.printStackTrace();
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Exception occurred: " + e.getMessage());
@@ -219,16 +223,16 @@ public class UserAuthenticationController {
 	@PutMapping("/UpdateEmail")
 	public ResponseEntity<?> UpdateUserEmail(@RequestBody OtpVerificationRequestDTO re, @CookieValue(value  = "OtpVerifyToken", required = false) String verificationToken ,String oldEmail,HttpServletResponse response){
 		try {
-		    Boolean token=userDaoImpl.verifyOtp(re,verificationToken);
-//		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
-//			setCookieForLogin(response, token);
-		    if(token) {
+//		    Boolean token=userDaoImpl.verifyOtpforNewEmail(re,verificationToken);
+////		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
+////			setCookieForLogin(response, token);
+//		    if(token) {
 		    	String o=userDaoImpl.UpdateUserEmail(re, verificationToken, oldEmail);
 	        	setCookieForLogin(response, o);
 				return ResponseEntity.ok("email updated");
 
-		    }
-			return ResponseEntity.badRequest().body("not updated");
+//		    }
+//			return ResponseEntity.badRequest().body("not updated");
 			
 		}
 		catch (ExpiredJwtException e) {
