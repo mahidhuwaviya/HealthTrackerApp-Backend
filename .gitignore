@@ -32,8 +32,13 @@ build/
 ### VS Code ###
 .vscode/
 
+### Environment / secrets ###
+# application.properties holds only ${VAR} placeholders and is committed;
+# real values live in .env (see example.env)
+.env
+.env.*
+!example.env
 
-src/main/resources/application.properties
 target/
 .settings/
 .classpath
