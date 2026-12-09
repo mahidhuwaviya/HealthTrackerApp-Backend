@@ -4,8 +4,6 @@ package com.health.dto;
 
 import org.springframework.transaction.annotation.Transactional;
 
-import com.health.pojo.WalkingLog;
-
 @Transactional(readOnly = true)
 public class DashboardDTO {
 	
@@ -55,7 +53,6 @@ public class DashboardDTO {
 	}
 	public DashboardDTO() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 	@Override
 	public String toString() {

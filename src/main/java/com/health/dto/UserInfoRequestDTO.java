@@ -9,7 +9,6 @@ public class UserInfoRequestDTO {
 	
 	public UserInfoRequestDTO() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 	public String getUserEmail() {

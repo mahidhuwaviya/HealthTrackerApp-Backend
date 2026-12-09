@@ -42,7 +42,7 @@ public class UserInfoController {
 	}
 	
 	@DeleteMapping("/userAccountDelete")
-	public ResponseEntity deleterUser(@RequestBody String email ) throws Exception {
+	public ResponseEntity<Boolean> deleterUser(@RequestBody String email ) throws Exception {
 		Boolean user =userDaoImpl.DeleteUserAccount(email);
 		
 		return ResponseEntity.ok(user);
@@ -50,8 +50,8 @@ public class UserInfoController {
 	}
 	
 	@PutMapping("/updateUserName")
-	public ResponseEntity UpdateUserName(@RequestBody String Username,Principal principal ) throws Exception {
-		Boolean userinfo =userDaoImpl.UpdateUserName(principal.getName(), Username);
+	public ResponseEntity<UserInfoResponseDTO> UpdateUserName(@RequestBody String Username,Principal principal ) throws Exception {
+		userDaoImpl.UpdateUserName(principal.getName(), Username);
 		UserInfo user =userDaoImpl.getUserAccount(principal.getName());
 
 		UserInfoResponseDTO userDto= new UserInfoResponseDTO(user.getUserName(),user.getUserEmail(), user.getRole());

@@ -42,7 +42,6 @@ public class MealEntry {
 
 	public MealEntry() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 

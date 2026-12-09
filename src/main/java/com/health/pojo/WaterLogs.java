@@ -37,7 +37,6 @@ public class WaterLogs {
 
 	public WaterLogs() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 	

@@ -136,18 +136,18 @@ public class UserAuthenticationController {
 		try {
 
 			if(getOtpType.ForgotPassword.equals(req.getVal())) {
-			String token= userDaoImpl.sendOtpforUpdatePassword(req);
+			userDaoImpl.sendOtpforUpdatePassword(req);
 
 //			setCookieForOtpForforgotPassword(response, token);
 			return ResponseEntity.ok("Otp sent");
 			}
 			if(getOtpType.verifyEmail.equals(req.getVal())) {
-				String token= userDaoImpl.sendOtpforVerifyEmail(req);
+				userDaoImpl.sendOtpforVerifyEmail(req);
 //			setCookieForOtpForverifyemail(response, token);
 			return ResponseEntity.ok("Otp sent");
 				}
 			if(getOtpType.UpdateEmail.equals(req.getVal())) {
-				String token= userDaoImpl.sendOtpforUpdatePassword(req);
+				userDaoImpl.sendOtpforUpdatePassword(req);
 //				setCookieForOtpForforgotPassword(response, token);
 			return ResponseEntity.ok("Otp sent");
 				}
@@ -197,7 +197,7 @@ public class UserAuthenticationController {
 //		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
 //			setCookieForLogin(response, token);
 //		    if(token) {
-			String newToken = userDaoImpl.UpdateUserPassword(re, verificationToken);
+			userDaoImpl.UpdateUserPassword(re, verificationToken);
 			return ResponseEntity.ok("passsword updated");
 
 //		    }
@@ -229,7 +229,7 @@ public class UserAuthenticationController {
 ////		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
 ////			setCookieForLogin(response, token);
 //		    if(token) {
-		    	String o=userDaoImpl.UpdateUserEmail(re, verificationToken, oldEmail);
+		    	userDaoImpl.UpdateUserEmail(re, verificationToken, oldEmail);
 //	        	setCookieForLogin(response, o);
 				return ResponseEntity.ok("email updated");
 

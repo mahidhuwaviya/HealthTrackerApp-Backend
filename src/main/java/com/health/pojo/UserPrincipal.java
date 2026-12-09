@@ -26,24 +26,20 @@ public class UserPrincipal implements UserDetails {
 
 	public UserPrincipal() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-		// TODO Auto-generated method stub
 		return Collections.singleton( new SimpleGrantedAuthority(user.getRole()));
 	}
 
 	@Override
 	public @Nullable String getPassword() {
-		// TODO Auto-generated method stub
 		return user.getUserPasswordHash();
 	}
 
 	@Override
 	public String getUsername() {
-		// TODO Auto-generated method stub
 		return user.getUserEmail();
 	}
 	

@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.UserProfileDataDaoImpl;
 import com.health.dto.UserProfileDataDTO;
-import com.health.dto.UserProfileDataDTO;
-import com.health.pojo.UserProfileData;
 
 @RestController
 @RequestMapping("/api/userProfileData")

@@ -346,8 +346,9 @@ public class UserInfoDaoImpl implements UserInfoDao {
 //	   	            request.getOtp()
 //	        );
 			Boolean isVerified=emailService.verifyOtptoOld(request.getEmail(),request.getOtp());
-	        System.out.println(request+"kngs8888888888888888888888000000000000-----------------------------------------------------------------");
-//	        return isVerified;
+			if (!Boolean.TRUE.equals(isVerified)) {
+				throw new RuntimeException("Invalid OTP code");
+			}
 
 	        
 	        UserInfo user=  userRepo.findByUserEmail(request.getEmail())
