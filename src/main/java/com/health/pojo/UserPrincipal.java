@@ -20,7 +20,6 @@ public class UserPrincipal implements UserDetails {
 	public UserPrincipal(UserInfo user) {
 		super();
 		this.user = user;
-		 System.out.print(user); 
 	
 	}
 

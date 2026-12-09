@@ -24,7 +24,6 @@ public class WalkingLogsController {
     @PostMapping("/sync")
     public ResponseEntity<?> syncWalkingData(@RequestBody WalkingEntryRequestDTO steps,Principal principal) {
     	try {
-			System.out.println("-----------------");
 			Boolean isWaterLogged=walkingLogsDaoImpl.syncSteps(principal.getName(), steps);
 			if(isWaterLogged) {
 				return ResponseEntity.ok("logged data");

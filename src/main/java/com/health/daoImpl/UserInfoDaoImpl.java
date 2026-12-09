@@ -78,7 +78,6 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	public String createUserAccount(@RequestBody UserInfoRequestDTO u) throws Exception {
 	
 //	    	System.out.println("user infor is::"+u);
-	        System.out.println(u);
 			String cleanEmail = u.getUserEmail().trim();
 
 	        // 1. Check if email exists (409 Conflict is better than 200)
@@ -134,15 +133,12 @@ public class UserInfoDaoImpl implements UserInfoDao {
         if (identifier == null || identifier.isBlank()) {
             throw new IllegalArgumentException("Username or Email must be provided");
         }
-        System.out.println(u.getUserPasswordHash()+"jg999999999999000000000000000000");
 
         try {
             String hashPass = u.getUserPasswordHash();
-            System.out.println(hashPass+u.getUserPasswordHash()+"jg999999999999000000000000000000");
 
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(identifier, hashPass));
-            System.out.println(hashPass+u.getUserPasswordHash()+"jg999999999999000000000000000000"+authentication);
             if (authentication.isAuthenticated()) {
                 // 3. Get the principal and generate token 
                 // We use the identifier from the authenticated principal to be safe
@@ -165,7 +161,6 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	@Override // there is a alternate method
 	public String UserLoginUsingOauth(String userEmail ) throws Exception{
 		String cleanEmail = userEmail.trim();
-	System.out.println("emajgkagnj"+cleanEmail);
 	Optional<UserInfo> existingUser = userRepo.findByUserEmail(cleanEmail);
 			if(existingUser.isPresent()) {
 				String token = jwtService.generateToken(userEmail);
@@ -296,10 +291,8 @@ public class UserInfoDaoImpl implements UserInfoDao {
 		try {
 	        UserInfo user=  userRepo.findByUserEmail(userEmail)
 	        		.orElseThrow(() -> new RuntimeException("User not found for: " + userEmail));
-	        System.out.println(user+"-----------------0000000000000000000");
 	        user.setUserName(userName);
 	        userRepo.saveAndFlush(user);
-	        System.out.println(user+"-----------------0000000000000000000");
             return true;
 
 	    } 
@@ -363,10 +356,8 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	        UserInfo user=  userRepo.findByUserEmail(request.getEmail())
 	        		.orElseThrow(() -> new RuntimeException("User not found for: " + request.getEmail()));
 	        String passTpUpdate= passwordEncoder.encode(request.getPassword());
-	        System.out.println(user+"-----------------0000000000000000000");
 	        user.setUserPasswordHash(passTpUpdate);
 	        userRepo.saveAndFlush(user);
-	        System.out.println(user+"-----------------0000000000000000000");
 	        return jwtService.generateToken(user.getUserEmail());	
 
 

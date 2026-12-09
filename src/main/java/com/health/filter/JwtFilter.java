@@ -40,7 +40,6 @@ public class JwtFilter extends OncePerRequestFilter {
         // 1. EXTRACT TOKEN FROM COOKIES
         // Instead of the Authorization header, we look for our "accessToken" cookie
         if (request.getCookies() != null) {
-        	System.out.println("Authorization Header: " + request.getHeader("Authorization"));
             for (Cookie cookie : request.getCookies()) {
                 if ("accessToken".equals(cookie.getName())) {
                     jwtToken = cookie.getValue();

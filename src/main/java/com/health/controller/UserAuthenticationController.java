@@ -96,7 +96,6 @@ public class UserAuthenticationController {
 //				String username = u.getUserEmail().split("@")[0];
 //			    u.setUserName(username);
 //		
-			System.out.println(u);
 			UserInfoRequestDTO us= new UserInfoRequestDTO(u.getEmail(),u.getPassword());
 			String token= userDaoImpl.createUserAccount(us) ;
 			setCookieForLogin(response, token);

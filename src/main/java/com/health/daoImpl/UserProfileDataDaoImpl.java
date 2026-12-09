@@ -74,7 +74,6 @@ public class UserProfileDataDaoImpl implements UserProfileDataDao {
 	public boolean UpdateUserProfileData(UserProfileDataDTO u,String userEmail) throws Exception {
 		UserProfileData currentUsertoUpdate = userProfileDataRepo.findByUser_UserEmail(userEmail)
 				.orElseThrow(()-> new IllegalArgumentException("user doesn't Exist"));
-        System.out.println("-----------------------------"+u+"gere is the user");
 
 		currentUsertoUpdate.setAge(u.getAge());
     	currentUsertoUpdate.setCurrentWeightKg(u.getCurrentWeightKg());
@@ -95,7 +94,6 @@ public class UserProfileDataDaoImpl implements UserProfileDataDao {
     	currentUsertoUpdate.setTargetDailyWalk(u.getTargetDailyWalk());
     	currentUsertoUpdate.setDailyWaterGoalMl(u.getdailyWaterGoalMl());
     	
-        System.out.println("-----------------------------"+currentUsertoUpdate+"gere is the user");
 
 	    userProfileDataRepo.save(currentUsertoUpdate);
 	    return true;

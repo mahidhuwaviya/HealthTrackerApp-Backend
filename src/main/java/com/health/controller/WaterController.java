@@ -23,7 +23,6 @@ public class WaterController {
 	@PostMapping("/waterLog")
 	public ResponseEntity<?> waterLog(@RequestBody WaterLogRequestDTO waterLogRequestDTO,Principal principal){
 		try {
-			System.out.println("-----------------wate"+waterLogRequestDTO);
 			Boolean isWaterLogged= daoImpl.addWater(principal.getName(), waterLogRequestDTO);
 			if(isWaterLogged) {
 				return ResponseEntity.ok("logged data");
@@ -41,7 +40,6 @@ public class WaterController {
 	@DeleteMapping("/deleteParticularEntry")
 	public ResponseEntity<?> waterLogDelete(@RequestBody WaterLogRequestDTO waterLogRequestDTO,Principal principal){
 		try {
-			System.out.println("-----------------wate"+waterLogRequestDTO);
 			Boolean isWaterLogged= daoImpl.deleteWater(principal.getName(), waterLogRequestDTO);
 			if(isWaterLogged) {
 				return ResponseEntity.ok("deleted data");

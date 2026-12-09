@@ -32,7 +32,6 @@ public class WaterLogsDaoImpl implements WaterLogsDao {
 		
 		UserProfileData user= userProfileDataRepo.findByUser_UserEmail(email)
 	            .orElseThrow(() -> new RuntimeException("Profile not found"));
-		System.out.println("user================"+user);
 		 double amountInMl = request.getAmount();
 	        if ("oz".equalsIgnoreCase(request.getUnit())) {
 	            amountInMl = request.getAmount() * 29.5735; 

@@ -38,7 +38,6 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     try {
         // 1. Generate the token
         String token = userDaoImpl.UserLoginUsingOauth(userEmail);
-        System.out.println(token+"-----------------------here is the toekn");
         // 2. SET THE SECURE COOKIE (Instead of putting it in the URL)
 //        Cookie jwtCookie = new Cookie("accessToken", token);
 //        jwtCookie.setHttpOnly(true);

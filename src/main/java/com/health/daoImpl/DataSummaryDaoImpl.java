@@ -117,7 +117,6 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
             summary.setWorkoutLog(workoutData);
             summary.setTotalWaterToday(waterData);
             
-            System.out.println("======hi8899999========"+summary+"==============");
             return summary;
 
         }catch (IllegalAccessError e) {
@@ -197,7 +196,6 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		    	WaterResponseDTO waterData = getUserWaterSummary(email, startDate,endDate);
 		        response.setWaterData(waterData);
 		    }
-            System.out.println("==============----------========="+response+"===================");
 			return response;
 		} catch (Exception e) {
             throw new IllegalAccessError("Exception occured:"+e.getMessage());
@@ -229,13 +227,11 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		
 		
 		List<ExerciseEntry>ExerciseEntries=exerciseEntryRepo.findExercisesInRange(user, today,end);
-		System.out.println("fnk================================="+workoutSession+""+ExerciseEntries+"fmnjdbgd--------------------------------------------------------");
         WorkoutResponseDTO workoutResponse= new WorkoutResponseDTO(
         		workoutSession.getTotalCaloriesBurned(),
         		workoutSession.getTotalHrsWorkoutToday(),
         		workoutSession.getTotalMinsWorkoutToday(),
         		ExerciseEntries);
-        System.out.println(workoutResponse);
         return workoutResponse;
 	}
 	
@@ -249,7 +245,6 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		List<WaterLogs>WaterLogslist=waterLogsRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email, today,end);
         Double water = waterLogsRepo.getTotalWaterForDay(profile, today,end);
 
-        System.out.println(WaterLogslist);
 		 WaterResponseDTO dataDTO= new WaterResponseDTO(
 				 water
 				 ,WaterLogslist);
@@ -266,7 +261,6 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		List<WalkingLog>WalkLogslist=walkingLogsRepo.findByUser_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email, today,end);
 //        Double water = waterLogsRepo.getTotalWaterForDay(profile, today,end);
 
-        System.out.println(WalkLogslist);
         WalkingResponseDTO dataDTO= new WalkingResponseDTO(WalkLogslist);
         return dataDTO;
 	}
