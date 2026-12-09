@@ -303,37 +303,33 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	}
 	@Transactional
 	@Override
-	public String UpdateUserEmail(OtpVerificationRequestDTO request,String verificationToken,String userOldEmail) throws Exception {
-		
-		try {
-//	        otpJwtService.validateOtpToken(
-//	        		verificationToken, 
-//	        		   request.getEmail(), 
-//	   	            request.getOtp()
-//	        );
-			
+	public String UpdateUserEmail(OtpVerificationRequestDTO request,String verificationToken,String currentUserEmail) throws Exception {
+		// currentUserEmail must come from the authenticated session, never from the request.
+		if (currentUserEmail == null || currentUserEmail.isBlank()) {
+			throw new IllegalArgumentException("Not logged in");
+		}
+		if (request.getEmail() == null || request.getEmail().isBlank()
+				|| request.getOtp() == null || request.getOtp().isBlank()) {
+			throw new IllegalArgumentException("New email and verification code are required");
+		}
+		String newEmail = request.getEmail().trim();
+		if (newEmail.equalsIgnoreCase(currentUserEmail)) {
+			throw new IllegalArgumentException("New email is the same as the current email");
+		}
+		if (userRepo.findByUserEmail(newEmail).isPresent()) {
+			throw new IllegalArgumentException("This email is already in use");
+		}
 
-	        
-	        UserInfo user=  userRepo.findByUserEmail(userOldEmail)
-	        		.orElseThrow(() -> new RuntimeException("User not found for: " +userOldEmail));
-	        user.setUserEmail(request.getEmail());
-	        System.out.println(user+"-----------------0000000000000000000");
-	        userRepo.saveAndFlush(user);
-	        System.out.println(user+"-----------------0000000000000000000");
-	        return jwtService.generateToken(user.getUserEmail());	
+		// Proves the user owns the new address; throws on a wrong or expired code.
+		if (!emailService.verifyEmailOtp(newEmail, request.getOtp())) {
+			throw new IllegalArgumentException("Invalid or expired verification code");
+		}
 
-
-	    } 
-		catch (ExpiredJwtException e) {
-            // This is specifically where the 5-minute timeout is caught
-            throw new RuntimeException("OTP has expired. Please request a new one.");
-            }
-           catch (RuntimeException e) {
-	        // This will catch "OTP has expired", "Invalid OTP", etc
-	    	e.printStackTrace();
-	    	throw new RuntimeException(e.getMessage());
-//	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-	    }
+		UserInfo user = userRepo.findByUserEmail(currentUserEmail)
+				.orElseThrow(() -> new IllegalArgumentException("Account not found"));
+		user.setUserEmail(newEmail);
+		userRepo.saveAndFlush(user);
+		return jwtService.generateToken(user.getUserEmail());
 	}
 	@Transactional
 	@Override

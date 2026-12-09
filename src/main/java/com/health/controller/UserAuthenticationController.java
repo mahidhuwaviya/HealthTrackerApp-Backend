@@ -223,26 +223,21 @@ public class UserAuthenticationController {
 	}
 
 	@PutMapping("/UpdateEmail")
-	public ResponseEntity<?> UpdateUserEmail(@RequestBody OtpVerificationRequestDTO re, @CookieValue(value  = "OtpVerifyToken", required = false) String verificationToken ,String oldEmail,HttpServletResponse response){
-		try {
-//		    Boolean token=userDaoImpl.verifyOtpforNewEmail(re,verificationToken);
-////		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
-////			setCookieForLogin(response, token);
-//		    if(token) {
-		    	userDaoImpl.UpdateUserEmail(re, verificationToken, oldEmail);
-//	        	setCookieForLogin(response, o);
-				return ResponseEntity.ok("email updated");
-
-//		    }
-//			return ResponseEntity.badRequest().body("not updated");
-			
+	public ResponseEntity<?> UpdateUserEmail(@RequestBody OtpVerificationRequestDTO re, Principal principal, HttpServletResponse response){
+		// The account to change is always the logged-in user; any oldEmail query param is ignored.
+		if (principal == null) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Please log in to change your email");
 		}
-		catch (ExpiredJwtException e) {
-            // This is specifically where the 5-minute timeout is caught
-//            throw new RuntimeException("OTP has expired. Please request a new one.");
-    		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Exception occurred: " + e.getMessage());
-        }catch (Exception e) {
+		try {
+			String newToken = userDaoImpl.UpdateUserEmail(re, null, principal.getName());
+			// The old session token is tied to the old email; issue a fresh one.
+			setCookieForLogin(response, newToken);
+			return ResponseEntity.ok("email updated");
+		}
+		catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest().body(e.getMessage());
+		}
+		catch (Exception e) {
 			e.printStackTrace();
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Exception occurred: " + e.getMessage());
