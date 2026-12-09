@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.UserInfoDaoImpl;
 import com.health.dto.OtpVerificationRequestDTO;
-import com.health.dto.UserInfoRequestDTO;
 import com.health.pojo.UserInfo;
 import com.health.pojo.enums.getOtpType;
 
@@ -96,8 +95,8 @@ public class UserAuthenticationController {
 //				String username = u.getUserEmail().split("@")[0];
 //			    u.setUserName(username);
 //		
-			UserInfoRequestDTO us= new UserInfoRequestDTO(u.getEmail(),u.getPassword());
-			String token= userDaoImpl.createUserAccount(us) ;
+			// Proves the user owns the email before the account is created.
+			String token= userDaoImpl.createVerifiedUserAccount(u);
 			setCookieForLogin(response, token);
 			return ResponseEntity.ok("Registration successful");
 			
