@@ -147,7 +147,8 @@ public class UserAuthenticationController {
 			return ResponseEntity.ok("Otp sent");
 				}
 			if(getOtpType.UpdateEmail.equals(req.getVal())) {
-				userDaoImpl.sendOtpforUpdatePassword(req);
+				// req.getEmail() is the NEW address: it must not belong to an account yet.
+				userDaoImpl.sendOtpforVerifyEmail(req);
 //				setCookieForOtpForforgotPassword(response, token);
 			return ResponseEntity.ok("Otp sent");
 				}

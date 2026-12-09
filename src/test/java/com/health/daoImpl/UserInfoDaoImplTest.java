@@ -38,6 +38,30 @@ class UserInfoDaoImplTest {
 		return new OtpVerificationRequestDTO(email, otp, getOtpType.UpdateEmail);
 	}
 
+	// --- OTP requests ---
+
+	@Test
+	void newEmailOtpRefusesAddressAlreadyInUse() {
+		when(userRepo.findByUserEmail("taken@x.com")).thenReturn(Optional.of(new UserInfo()));
+		assertThrows(IllegalArgumentException.class, () -> dao.sendOtpforVerifyEmail(req("taken@x.com", null)));
+		verify(emailService, never()).sendOtpEmailForVerifyEmailToNewEmails(anyString());
+	}
+
+	@Test
+	void newEmailOtpIsSentForUnusedAddress() throws Exception {
+		when(userRepo.findByUserEmail("new@x.com")).thenReturn(Optional.empty());
+		dao.sendOtpforVerifyEmail(req("new@x.com", null));
+		verify(emailService).sendOtpEmailForVerifyEmailToNewEmails("new@x.com");
+	}
+
+	@Test
+	void passwordResetOtpNeedsExistingAccount() {
+		when(userRepo.findByUserEmail("nobody@x.com")).thenReturn(Optional.empty());
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+				() -> dao.sendOtpforUpdatePassword(req("nobody@x.com", null)));
+		assertEquals("No account found with this email", e.getMessage());
+	}
+
 	// --- UpdateUserEmail ---
 
 	@Test
