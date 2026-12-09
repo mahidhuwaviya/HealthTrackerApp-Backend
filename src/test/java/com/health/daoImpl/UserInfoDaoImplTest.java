@@ -38,6 +38,29 @@ class UserInfoDaoImplTest {
 		return new OtpVerificationRequestDTO(email, otp, getOtpType.UpdateEmail);
 	}
 
+	// --- Google (OAuth) users ---
+
+	@Test
+	void newGoogleUserGetsRandomPasswordNotSharedSecret() throws Exception {
+		org.springframework.test.util.ReflectionTestUtils.setField(dao, "outhSecretPasswordforNewUsers", "shared-secret");
+		when(userRepo.findByUserEmail("g@x.com")).thenReturn(Optional.empty());
+		when(userRepo.save(any(UserInfo.class))).thenAnswer(inv -> inv.getArgument(0));
+		when(passwordEncoder.encode(anyString())).thenAnswer(inv -> "hash:" + inv.getArgument(0));
+
+		dao.UserLoginUsingOauth("g@x.com");
+
+		org.mockito.ArgumentCaptor<CharSequence> raw = org.mockito.ArgumentCaptor.forClass(CharSequence.class);
+		verify(passwordEncoder).encode(raw.capture());
+		org.junit.jupiter.api.Assertions.assertNotEquals("shared-secret", raw.getValue().toString());
+		assertEquals(43, raw.getValue().length());
+	}
+
+	@Test
+	void randomPasswordsAreUnique() {
+		org.junit.jupiter.api.Assertions.assertNotEquals(
+				UserInfoDaoImpl.randomUnusablePassword(), UserInfoDaoImpl.randomUnusablePassword());
+	}
+
 	// --- OTP requests ---
 
 	@Test

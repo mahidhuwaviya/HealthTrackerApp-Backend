@@ -3,6 +3,8 @@ package com.health.daoImpl;
 
 
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -174,13 +176,24 @@ public class UserInfoDaoImpl implements UserInfoDao {
 //				newUser.setUserEmail(userEmail);
 //				newUser.setUserName(userEmail.split("@")[0]);
 //				newUser.setUserPasswordHash(outhSecretPasswordforNewUsers);
-				UserInfoRequestDTO newUser= new UserInfoRequestDTO(cleanEmail,cleanEmail.split("@")[0],outhSecretPasswordforNewUsers);
+				// Google users sign in through Google, so give each one a random password
+				// nobody knows. (They can still set their own via Forgot Password.)
+				UserInfoRequestDTO newUser= new UserInfoRequestDTO(cleanEmail,cleanEmail.split("@")[0],randomUnusablePassword());
 				createUserAccount(newUser);
 				String token = jwtService.generateToken(cleanEmail);
 		        return token;
 			
 //	        throw new IllegalArgumentException( "SomeIssue Occure in OAuth");
 		
+	}
+
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+	/** 32 random bytes, Base64url (43 chars): never stored or shown anywhere. */
+	static String randomUnusablePassword() {
+		byte[] bytes = new byte[32];
+		SECURE_RANDOM.nextBytes(bytes);
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 	}
 
 	@Override
