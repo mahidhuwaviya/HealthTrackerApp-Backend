@@ -43,7 +43,6 @@ public class WeightEntry {
 
 	public WeightEntry() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 

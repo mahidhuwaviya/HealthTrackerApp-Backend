@@ -1,7 +1,5 @@
 package com.health.dto;
 
-import com.health.pojo.WalkingLog;
-
 public class ParticularTimeResponseDTO {
 	
 	private MealResponseDTO foodData;

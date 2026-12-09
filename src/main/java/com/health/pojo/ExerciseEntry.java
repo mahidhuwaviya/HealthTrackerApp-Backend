@@ -48,7 +48,6 @@ public class ExerciseEntry {
     }
 	public ExerciseEntry() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 

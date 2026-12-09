@@ -39,7 +39,6 @@ public class WalkingLog {
 
 	public WalkingLog() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 	

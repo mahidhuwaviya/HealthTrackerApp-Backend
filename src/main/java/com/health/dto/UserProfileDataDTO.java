@@ -35,7 +35,6 @@ public class UserProfileDataDTO {
     
     public UserProfileDataDTO() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 

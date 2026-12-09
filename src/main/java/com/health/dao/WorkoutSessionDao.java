@@ -2,7 +2,6 @@ package com.health.dao;
 
 import com.health.dto.WorkoutRequestDTO;
 import com.health.pojo.ExerciseEntry;
-import com.health.pojo.WorkoutSession;
 
 
 

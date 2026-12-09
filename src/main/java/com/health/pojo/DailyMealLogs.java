@@ -59,7 +59,6 @@ public class DailyMealLogs {
 
 	public DailyMealLogs() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 

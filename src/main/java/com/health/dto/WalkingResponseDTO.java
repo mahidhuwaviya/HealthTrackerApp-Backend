@@ -1,6 +1,5 @@
 package com.health.dto;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import com.health.pojo.WalkingLog;

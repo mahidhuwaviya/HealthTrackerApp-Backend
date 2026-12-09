@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.health.daoImpl.WorkoutSessionDaoImpl;
 import com.health.dto.WorkoutRequestDTO;
 import com.health.pojo.ExerciseEntry;
-import com.health.pojo.WorkoutSession;
 import com.health.services.ExerciseApiServices;
 
 
@@ -41,25 +40,25 @@ public class WorkoutController {
 	
 	
 	@PostMapping("/logExercise")
-    public ResponseEntity<?> logWorkout(@RequestBody WorkoutRequestDTO session,Principal principal,HttpStatus httpStatus) throws Exception {
+    public ResponseEntity<?> logWorkout(@RequestBody WorkoutRequestDTO session,Principal principal) throws Exception {
 
 		try {
 			Boolean workoutSession = workoutSessionDaoImpl.addWorkout(principal.getName(),session);
 	        return ResponseEntity.ok(workoutSession);
 		} catch (Exception e) {
 			e.printStackTrace();
-		   return ResponseEntity.status(httpStatus.INTERNAL_SERVER_ERROR).body("Exception Occured");
+		   return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Exception Occured");
 
 		}
     }
 	@DeleteMapping("/deleteParticularEntry")
-    public ResponseEntity<?> deleteWorkout(@RequestBody  ExerciseEntry session,Principal principal,HttpStatus httpStatus) throws Exception {
+    public ResponseEntity<?> deleteWorkout(@RequestBody  ExerciseEntry session,Principal principal) throws Exception {
 		try {
-			Boolean workoutSession = workoutSessionDaoImpl.deleteWorkout(principal.getName(),session);
+			workoutSessionDaoImpl.deleteWorkout(principal.getName(),session);
 	        return ResponseEntity.ok("deleted");
 		} catch (Exception e) {
 			e.printStackTrace();
-		   return ResponseEntity.status(httpStatus.INTERNAL_SERVER_ERROR).body("Exception Occured");
+		   return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Exception Occured");
 
 		}
     }

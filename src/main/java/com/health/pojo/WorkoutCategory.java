@@ -29,7 +29,6 @@ public class WorkoutCategory {
 
 	public WorkoutCategory() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 

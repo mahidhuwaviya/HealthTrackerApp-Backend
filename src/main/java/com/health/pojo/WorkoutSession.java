@@ -47,7 +47,6 @@ public class WorkoutSession {
     
 	public WorkoutSession() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 
 

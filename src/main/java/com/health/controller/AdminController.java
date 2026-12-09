@@ -7,8 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.health.daoImpl.DataSummaryDaoImpl;
-import com.health.daoImpl.UserInfoDaoImpl;
 import com.health.daoImpl.UserProfileDataDaoImpl;
 
 import com.health.dto.UserProfileDataDTO;
@@ -75,7 +73,6 @@ public class AdminController {
 //	@PostMapping("/getUsersDailyData")
 //	public ResponseEntity<?> GetUsersDailyData(@RequestBody String entity) {
 //		try {
-//			//TODO: process POST request
 //			
 //			return ResponseEntity.ok(null);
 //		} catch (Exception e) {

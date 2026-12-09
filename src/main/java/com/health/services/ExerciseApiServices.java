@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -41,7 +42,8 @@ public class ExerciseApiServices {
 		Map<String, String> uriVariables = new HashMap<>();
 	    uriVariables.put("name", name);
 	    uriVariables.put("limit", "10");
-		ResponseEntity<List> response= restTemplate.exchange(url, HttpMethod.GET,entity,List.class,uriVariables);
+		ResponseEntity<List<Object>> response= restTemplate.exchange(url, HttpMethod.GET,entity,
+				new ParameterizedTypeReference<List<Object>>() {},uriVariables);
 	
 		return response.getBody();
 		

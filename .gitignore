@@ -32,8 +32,13 @@ build/
 ### VS Code ###
 .vscode/
 
-
+### Environment / secrets ###
+# Real values live in .env (see example.env)
 src/main/resources/application.properties
+.env
+.env.*
+!example.env
+
 target/
 .settings/
 .classpath

@@ -18,10 +18,8 @@ import com.health.dto.usda.FoodItem;
 import com.health.dto.usda.FoodNutrient;
 import com.health.dto.usda.FoodSearchResponse;
 import com.health.pojo.DailyMealLogs;
-import com.health.pojo.ExerciseEntry;
 import com.health.pojo.MealEntry;
 import com.health.pojo.UserProfileData;
-import com.health.pojo.WorkoutSession;
 import com.health.repo.DailyMealRepo;
 import com.health.repo.MealEntryRepo;
 import com.health.repo.UserProfileDataRepo;
@@ -95,7 +93,7 @@ public class MealsDaoImpl implements MealsDao {
 		
 		System.out.print(entry+"enteredetainls");
 		
-		DailyMealLogs isMealLogged= dailyMealRepo.save(dailyMealLogs);
+		dailyMealRepo.save(dailyMealLogs);
 		return true;
 
 	}
