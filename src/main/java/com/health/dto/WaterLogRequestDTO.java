@@ -1,9 +1,16 @@
 package com.health.dto;
 
 public class WaterLogRequestDTO {
+    private Long waterLogId; // set when deleting one specific entry
     private String date; // LocalDate format
 	private Double amount; // e.g., 250
     private String unit;
+	public Long getWaterLogId() {
+		return waterLogId;
+	}
+	public void setWaterLogId(Long waterLogId) {
+		this.waterLogId = waterLogId;
+	}
 	public Double getAmount() {
 		return amount;
 	}
@@ -24,7 +31,7 @@ public class WaterLogRequestDTO {
 	}
 	@Override
 	public String toString() {
-		return "WaterLogRequestDTO [date=" + date + ", amount=" + amount + ", unit=" + unit + "]";
+		return "WaterLogRequestDTO [waterLogId=" + waterLogId + ", date=" + date + ", amount=" + amount + ", unit=" + unit + "]";
 	}
 
 }
