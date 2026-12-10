@@ -38,6 +38,39 @@ class UserInfoDaoImplTest {
 		return new OtpVerificationRequestDTO(email, otp, getOtpType.UpdateEmail);
 	}
 
+	// --- Registration ---
+
+	@Test
+	void registrationWithoutOtpIsRejected() {
+		assertThrows(IllegalArgumentException.class, () -> dao.createVerifiedUserAccount(req("new@x.com", "")));
+		verify(userRepo, never()).save(any());
+	}
+
+	@Test
+	void registrationWithWrongOtpIsRejected() {
+		when(userRepo.findByUserEmail("new@x.com")).thenReturn(Optional.empty());
+		when(emailService.verifyEmailOtp("new@x.com", "000000"))
+				.thenThrow(new IllegalArgumentException("Invalid or expired verification code"));
+
+		assertThrows(IllegalArgumentException.class, () -> dao.createVerifiedUserAccount(req("new@x.com", "000000")));
+		verify(userRepo, never()).save(any());
+	}
+
+	@Test
+	void registrationWithValidOtpCreatesAccount() throws Exception {
+		when(userRepo.findByUserEmail("new@x.com")).thenReturn(Optional.empty());
+		when(emailService.verifyEmailOtp("new@x.com", "123456")).thenReturn(true);
+		when(passwordEncoder.encode(any())).thenReturn("hash");
+		when(userRepo.save(any(UserInfo.class))).thenAnswer(inv -> inv.getArgument(0));
+		when(jwtService.generateToken("new@x.com")).thenReturn("token");
+
+		OtpVerificationRequestDTO r = req("new@x.com", "123456");
+		org.springframework.test.util.ReflectionTestUtils.setField(r, "password", "secret");
+
+		assertEquals("token", dao.createVerifiedUserAccount(r));
+		verify(userRepo).save(any(UserInfo.class));
+	}
+
 	// --- Google (OAuth) users ---
 
 	@Test

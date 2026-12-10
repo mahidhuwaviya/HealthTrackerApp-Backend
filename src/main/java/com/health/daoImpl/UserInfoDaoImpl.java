@@ -108,6 +108,28 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	    
 	}
 
+    /**
+     * Email/password sign-up: verifies the OTP that was sent to the address
+     * (getOtp with val=verifyEmail) before creating the account.
+     */
+    @Transactional
+    public String createVerifiedUserAccount(OtpVerificationRequestDTO request) throws Exception {
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+        if (request.getOtp() == null || request.getOtp().isBlank()) {
+            throw new IllegalArgumentException("Verification code is required");
+        }
+        String email = request.getEmail().trim();
+        if (userRepo.findByUserEmail(email).isPresent()) {
+            throw new IllegalArgumentException("UserEmail Already Exists");
+        }
+        if (!emailService.verifyEmailOtp(email, request.getOtp())) {
+            throw new IllegalArgumentException("Invalid or expired verification code");
+        }
+        return createUserAccount(new UserInfoRequestDTO(email, request.getPassword()));
+    }
+
     @Transactional
     @Override
     public Boolean DeleteUserAccount(String email) throws Exception {
