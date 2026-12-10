@@ -1,9 +1,10 @@
 package com.health.controller;
 
 import java.security.Principal;
-//import java.util.UUID;
-//
-//import org.springframework.http.HttpStatus;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.health.pojo.UserInfo;
 import com.health.daoImpl.UserInfoDaoImpl;
 import com.health.dto.UserInfoResponseDTO;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/api")
@@ -42,11 +45,23 @@ public class UserInfoController {
 	}
 	
 	@DeleteMapping("/userAccountDelete")
-	public ResponseEntity<Boolean> deleterUser(@RequestBody String email ) throws Exception {
-		Boolean user =userDaoImpl.DeleteUserAccount(email);
-		
-		return ResponseEntity.ok(user);
+	public ResponseEntity<Boolean> deleterUser(Principal principal, HttpServletResponse response) throws Exception {
+		// Only the logged-in user's own account can be deleted; any email in the body is ignored.
+		if (principal == null) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+		Boolean deleted = userDaoImpl.DeleteUserAccount(principal.getName());
 
+		// The session belongs to a deleted account now: clear the login cookie.
+		ResponseCookie cookie = ResponseCookie.from("accessToken", "")
+				.path("/")
+				.httpOnly(true)
+				.secure(true)
+				.sameSite("None")
+				.maxAge(0)
+				.build();
+		response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+		return ResponseEntity.ok(deleted);
 	}
 	
 	@PutMapping("/updateUserName")

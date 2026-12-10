@@ -3,6 +3,8 @@ package com.health.daoImpl;
 
 
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,7 +78,6 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	public String createUserAccount(@RequestBody UserInfoRequestDTO u) throws Exception {
 	
 //	    	System.out.println("user infor is::"+u);
-	        System.out.println(u);
 			String cleanEmail = u.getUserEmail().trim();
 
 	        // 1. Check if email exists (409 Conflict is better than 200)
@@ -132,15 +133,12 @@ public class UserInfoDaoImpl implements UserInfoDao {
         if (identifier == null || identifier.isBlank()) {
             throw new IllegalArgumentException("Username or Email must be provided");
         }
-        System.out.println(u.getUserPasswordHash()+"jg999999999999000000000000000000");
 
         try {
             String hashPass = u.getUserPasswordHash();
-            System.out.println(hashPass+u.getUserPasswordHash()+"jg999999999999000000000000000000");
 
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(identifier, hashPass));
-            System.out.println(hashPass+u.getUserPasswordHash()+"jg999999999999000000000000000000"+authentication);
             if (authentication.isAuthenticated()) {
                 // 3. Get the principal and generate token 
                 // We use the identifier from the authenticated principal to be safe
@@ -163,7 +161,6 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	@Override // there is a alternate method
 	public String UserLoginUsingOauth(String userEmail ) throws Exception{
 		String cleanEmail = userEmail.trim();
-	System.out.println("emajgkagnj"+cleanEmail);
 	Optional<UserInfo> existingUser = userRepo.findByUserEmail(cleanEmail);
 			if(existingUser.isPresent()) {
 				String token = jwtService.generateToken(userEmail);
@@ -174,13 +171,24 @@ public class UserInfoDaoImpl implements UserInfoDao {
 //				newUser.setUserEmail(userEmail);
 //				newUser.setUserName(userEmail.split("@")[0]);
 //				newUser.setUserPasswordHash(outhSecretPasswordforNewUsers);
-				UserInfoRequestDTO newUser= new UserInfoRequestDTO(cleanEmail,cleanEmail.split("@")[0],outhSecretPasswordforNewUsers);
+				// Google users sign in through Google, so give each one a random password
+				// nobody knows. (They can still set their own via Forgot Password.)
+				UserInfoRequestDTO newUser= new UserInfoRequestDTO(cleanEmail,cleanEmail.split("@")[0],randomUnusablePassword());
 				createUserAccount(newUser);
 				String token = jwtService.generateToken(cleanEmail);
 		        return token;
 			
 //	        throw new IllegalArgumentException( "SomeIssue Occure in OAuth");
 		
+	}
+
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+	/** 32 random bytes, Base64url (43 chars): never stored or shown anywhere. */
+	static String randomUnusablePassword() {
+		byte[] bytes = new byte[32];
+		SECURE_RANDOM.nextBytes(bytes);
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 	}
 
 	@Override
@@ -194,7 +202,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	@Override
 	public String sendOtpforUpdatePassword(OtpVerificationRequestDTO req) throws Exception {
 		 if (!userRepo.findByUserEmail(req.getEmail()).isPresent()) {
-	            throw new IllegalArgumentException("UserEmail Already Exists");
+	            throw new IllegalArgumentException("No account found with this email");
 	        }
 //		String otpToSend= otpJwtService.generateOtp();
 //		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
@@ -283,10 +291,8 @@ public class UserInfoDaoImpl implements UserInfoDao {
 		try {
 	        UserInfo user=  userRepo.findByUserEmail(userEmail)
 	        		.orElseThrow(() -> new RuntimeException("User not found for: " + userEmail));
-	        System.out.println(user+"-----------------0000000000000000000");
 	        user.setUserName(userName);
 	        userRepo.saveAndFlush(user);
-	        System.out.println(user+"-----------------0000000000000000000");
             return true;
 
 	    } 
@@ -303,37 +309,33 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	}
 	@Transactional
 	@Override
-	public String UpdateUserEmail(OtpVerificationRequestDTO request,String verificationToken,String userOldEmail) throws Exception {
-		
-		try {
-//	        otpJwtService.validateOtpToken(
-//	        		verificationToken, 
-//	        		   request.getEmail(), 
-//	   	            request.getOtp()
-//	        );
-			
+	public String UpdateUserEmail(OtpVerificationRequestDTO request,String verificationToken,String currentUserEmail) throws Exception {
+		// currentUserEmail must come from the authenticated session, never from the request.
+		if (currentUserEmail == null || currentUserEmail.isBlank()) {
+			throw new IllegalArgumentException("Not logged in");
+		}
+		if (request.getEmail() == null || request.getEmail().isBlank()
+				|| request.getOtp() == null || request.getOtp().isBlank()) {
+			throw new IllegalArgumentException("New email and verification code are required");
+		}
+		String newEmail = request.getEmail().trim();
+		if (newEmail.equalsIgnoreCase(currentUserEmail)) {
+			throw new IllegalArgumentException("New email is the same as the current email");
+		}
+		if (userRepo.findByUserEmail(newEmail).isPresent()) {
+			throw new IllegalArgumentException("This email is already in use");
+		}
 
-	        
-	        UserInfo user=  userRepo.findByUserEmail(userOldEmail)
-	        		.orElseThrow(() -> new RuntimeException("User not found for: " +userOldEmail));
-	        user.setUserEmail(request.getEmail());
-	        System.out.println(user+"-----------------0000000000000000000");
-	        userRepo.saveAndFlush(user);
-	        System.out.println(user+"-----------------0000000000000000000");
-	        return jwtService.generateToken(user.getUserEmail());	
+		// Proves the user owns the new address; throws on a wrong or expired code.
+		if (!emailService.verifyEmailOtp(newEmail, request.getOtp())) {
+			throw new IllegalArgumentException("Invalid or expired verification code");
+		}
 
-
-	    } 
-		catch (ExpiredJwtException e) {
-            // This is specifically where the 5-minute timeout is caught
-            throw new RuntimeException("OTP has expired. Please request a new one.");
-            }
-           catch (RuntimeException e) {
-	        // This will catch "OTP has expired", "Invalid OTP", etc
-	    	e.printStackTrace();
-	    	throw new RuntimeException(e.getMessage());
-//	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-	    }
+		UserInfo user = userRepo.findByUserEmail(currentUserEmail)
+				.orElseThrow(() -> new IllegalArgumentException("Account not found"));
+		user.setUserEmail(newEmail);
+		userRepo.saveAndFlush(user);
+		return jwtService.generateToken(user.getUserEmail());
 	}
 	@Transactional
 	@Override
@@ -354,10 +356,8 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	        UserInfo user=  userRepo.findByUserEmail(request.getEmail())
 	        		.orElseThrow(() -> new RuntimeException("User not found for: " + request.getEmail()));
 	        String passTpUpdate= passwordEncoder.encode(request.getPassword());
-	        System.out.println(user+"-----------------0000000000000000000");
 	        user.setUserPasswordHash(passTpUpdate);
 	        userRepo.saveAndFlush(user);
-	        System.out.println(user+"-----------------0000000000000000000");
 	        return jwtService.generateToken(user.getUserEmail());	
 
 

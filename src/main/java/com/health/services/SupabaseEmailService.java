@@ -164,6 +164,33 @@ public class SupabaseEmailService {
         return false;
     }
     
+    /**
+     * Verifies an email OTP sent via /auth/v1/otp. Type "email" accepts both
+     * first-time (signup confirmation) and repeat (magic link) codes.
+     * Throws on an invalid or expired code.
+     */
+    public boolean verifyEmailOtp(String email, String token) {
+        String verifyUrl = supabaseBaseUrl + "/auth/v1/verify";
+        RestTemplate restTemplate = new RestTemplate();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("apikey", supabaseKey);
+        headers.set("Authorization", "Bearer " + supabaseKey);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("email", email.trim());
+        body.put("token", token.trim());
+        body.put("type", "email");
+
+        try {
+            ResponseEntity<String> response = restTemplate.postForEntity(verifyUrl, new HttpEntity<>(body, headers), String.class);
+            return response.getStatusCode().is2xxSuccessful();
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid or expired verification code");
+        }
+    }
+
     public boolean verifyOtptoNew(String email, String token) {
         // Construct the full URL for Verification
         String verifyUrl = supabaseBaseUrl + "/auth/v1/verify";

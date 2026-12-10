@@ -60,10 +60,8 @@ public class MealsDaoImpl implements MealsDao {
 			throw new RuntimeException("Food not found in USDA database");
 		}
 		FoodItem firstfood=response.getFoods().get(0);
-		System.out.println(firstfood);
 		
 		List<FoodNutrient> foodObj = firstfood.getFoodNutrients();
-		System.out.println(foodObj);
 
 		MealEntry entry= new MealEntry();
 		entry.setFoodName(firstfood.getDescription());
@@ -91,7 +89,6 @@ public class MealsDaoImpl implements MealsDao {
 			    .sum();
 		dailyMealLogs.setTotalDailyFats(newTotalFats);
 		
-		System.out.print(entry+"enteredetainls");
 		
 		dailyMealRepo.save(dailyMealLogs);
 		return true;

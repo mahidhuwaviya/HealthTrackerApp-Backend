@@ -46,7 +46,6 @@ public class AdminController {
 			for(UserInfo user: allUsers) {
 				user.setUserPasswordHash(null);
 			}
-			System.out.println("here i am");
 			return ResponseEntity.ok(allUsers);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -56,7 +55,6 @@ public class AdminController {
 	@PostMapping("/getUser")
 	public ResponseEntity<?> GetUser(@RequestBody  String email) {
 		try {
-			System.out.println(email);
 			UserInfo user= infoRepo.findByUserEmail(email)
 					.orElseThrow(()->{
 						throw new IllegalAccessError("no user exists");
@@ -86,8 +84,6 @@ public class AdminController {
 	public ResponseEntity<?> deleteUserCompletely(@RequestBody String email)  {
 	    
 	    try {
-			System.out.println("deleted");
-			System.out.println(email);
 			UserInfo user= infoRepo.findByUserEmail(email)
 					.orElseThrow(()->{
 						throw new IllegalAccessError("no user exists");

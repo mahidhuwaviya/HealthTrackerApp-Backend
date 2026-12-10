@@ -29,7 +29,6 @@ public class UserDashboardController {
 	public ResponseEntity<?> getTodaysSummary(Principal principal)  {
 		try {
 			DashboardDTO data=dataSummaryDaoImpl.getTodaysSummary(principal.getName());
-		    System.out.println(data+"here is the dahboard data");
 			return ResponseEntity.ok(data);
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
@@ -41,7 +40,6 @@ public class UserDashboardController {
 		try {
 			
 			ParticularTimeResponseDTO data=dataSummaryDaoImpl.getParticularTimeSummary(principal.getName(), req);
-		    System.out.println("====--------------------09999999999999999999"+data+"here is the dahboard data");
 			return ResponseEntity.ok(data);
 		} catch (Exception e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
