@@ -50,9 +50,22 @@ public class WaterLogsDaoImpl implements WaterLogsDao {
 	@Transactional
 	@Override
 	public Boolean deleteWater(String email, WaterLogRequestDTO requestDTO) throws Exception {
+		// Preferred: delete exactly one entry, and only if it belongs to the caller.
+		if (requestDTO.getWaterLogId() != null) {
+			WaterLogs entry = wateLogsRepo.findById(requestDTO.getWaterLogId())
+					.orElseThrow(() -> new RuntimeException("Water entry not found"));
+			if (!email.equals(entry.getUserProfile().getUser().getUserEmail())) {
+				throw new SecurityException("You are not authorized to delete this entry");
+			}
+			wateLogsRepo.delete(entry);
+			return true;
+		}
+
+		// Legacy (no id): deletes every entry with this amount on that date.
+		// Kept only so older frontends keep working; remove once the frontend sends waterLogId.
 		UserProfileData profile= userProfileDataRepo.findByUser_UserEmail(email)
 	            .orElseThrow(() -> new RuntimeException("Profile not found"));
-		
+
 		 double amt = requestDTO.getAmount();
 	        if ("oz".equalsIgnoreCase(requestDTO.getUnit())) {
 	        	amt = requestDTO.getAmount() * 29.5735; 
