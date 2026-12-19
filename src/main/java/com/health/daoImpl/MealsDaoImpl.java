@@ -24,6 +24,7 @@ import com.health.repo.DailyMealRepo;
 import com.health.repo.MealEntryRepo;
 import com.health.repo.UserProfileDataRepo;
 import com.health.services.FoodApiService;
+import com.health.util.UserClock;
 
 import jakarta.transaction.Transactional;
 
@@ -45,9 +46,16 @@ public class MealsDaoImpl implements MealsDao {
 	@Transactional
 	@Override
 	public Boolean MealLogging(String userEmail, MealRequestDTO request) throws Exception{
-		LocalDate logDate= LocalDate.parse(request.getDate());
-		
-		DailyMealLogs dailyMealLogs= dailyMealRepo.findByUserProfile_User_UserEmailAndLogDate(userEmail, logDate)
+		if (request.getFoodName() == null || request.getFoodName().isBlank()) {
+			throw new IllegalArgumentException("Food name is required");
+		}
+		Double quantity = request.getQuantity();
+		if (quantity == null || !(quantity > 0) || quantity > 100) {
+			throw new IllegalArgumentException("Quantity must be more than 0 and at most 100");
+		}
+		LocalDate logDate= UserClock.dateOrToday(request.getDate());
+
+		DailyMealLogs dailyMealLogs= dailyMealRepo.findFirstByUserProfile_User_UserEmailAndLogDateOrderByDailyLogIdAsc(userEmail, logDate)
 				.orElseGet(()-> {
 					UserProfileData profile= profileDataRepo.findByUser_UserEmail(userEmail)
 					.orElseThrow(()-> new RuntimeException("User Profile not Found"));
@@ -66,26 +74,26 @@ public class MealsDaoImpl implements MealsDao {
 		MealEntry entry= new MealEntry();
 		entry.setFoodName(firstfood.getDescription());
 		entry.setType(request.getType());
-		entry.setCalories(getNutrientValue(foodObj,"Energy")*request.getQuantity());
-		entry.setProtein(getNutrientValue(foodObj,"Protein")*request.getQuantity());
-		entry.setCarbs(getNutrientValue(foodObj,"Carbohydrate, by difference")*request.getQuantity());
-		entry.setFats(getNutrientValue(foodObj,"Total lipid (fat)")*request.getQuantity());
-		entry.setQuantity(request.getQuantity());
+		entry.setCalories(getNutrientValue(foodObj,"Energy")*quantity);
+		entry.setProtein(getNutrientValue(foodObj,"Protein")*quantity);
+		entry.setCarbs(getNutrientValue(foodObj,"Carbohydrate, by difference")*quantity);
+		entry.setFats(getNutrientValue(foodObj,"Total lipid (fat)")*quantity);
+		entry.setQuantity(quantity);
 		dailyMealLogs.addMealEntry(entry);
 		double newTotalCal = dailyMealLogs.getMealEntries().stream()
-			    .mapToDouble(MealEntry::getCalories)
+			    .mapToDouble(m -> m.getCalories() == null ? 0.0 : m.getCalories())
 			    .sum();
 		dailyMealLogs.setTotalDailyCalories(newTotalCal);
 		double newTotalPro = dailyMealLogs.getMealEntries().stream()
-			    .mapToDouble(MealEntry::getProtein)
+			    .mapToDouble(m -> m.getProtein() == null ? 0.0 : m.getProtein())
 			    .sum();
 		dailyMealLogs.setTotalDailyProtein(newTotalPro);
 		double newTotalCarbs = dailyMealLogs.getMealEntries().stream()
-			    .mapToDouble(MealEntry::getCarbs)
+			    .mapToDouble(m -> m.getCarbs() == null ? 0.0 : m.getCarbs())
 			    .sum();
 		dailyMealLogs.setTotalDailyCarbs(newTotalCarbs);
 		double newTotalFats = dailyMealLogs.getMealEntries().stream()
-			    .mapToDouble(MealEntry::getFats)
+			    .mapToDouble(m -> m.getFats() == null ? 0.0 : m.getFats())
 			    .sum();
 		dailyMealLogs.setTotalDailyFats(newTotalFats);
 		
@@ -110,19 +118,19 @@ public class MealsDaoImpl implements MealsDao {
 		
 		entryRepo.delete(entry);
 		double newTotalCal = session.getMealEntries().stream()
-			    .mapToDouble(MealEntry::getCalories)
+			    .mapToDouble(m -> m.getCalories() == null ? 0.0 : m.getCalories())
 			    .sum();
 		session.setTotalDailyCalories(newTotalCal);
 		double newTotalPro = session.getMealEntries().stream()
-			    .mapToDouble(MealEntry::getProtein)
+			    .mapToDouble(m -> m.getProtein() == null ? 0.0 : m.getProtein())
 			    .sum();
 		session.setTotalDailyProtein(newTotalPro);
 		double newTotalCarbs = session.getMealEntries().stream()
-			    .mapToDouble(MealEntry::getCarbs)
+			    .mapToDouble(m -> m.getCarbs() == null ? 0.0 : m.getCarbs())
 			    .sum();
 		session.setTotalDailyCarbs(newTotalCarbs);
 		double newTotalFats = session.getMealEntries().stream()
-			    .mapToDouble(MealEntry::getFats)
+			    .mapToDouble(m -> m.getFats() == null ? 0.0 : m.getFats())
 			    .sum();
 		session.setTotalDailyFats(newTotalFats);
 		
@@ -189,21 +197,24 @@ public class MealsDaoImpl implements MealsDao {
 	
 
 
-	private Double getNutrientValue(List<FoodNutrient> nutrients, String nutrientName) {
+	static Double getNutrientValue(List<FoodNutrient> nutrients, String nutrientName) {
+		if (nutrients == null) {
+			return 0.0;
+		}
 		return nutrients.stream()
+				.filter(n -> n.getNutrientName() != null)
 				.filter(n->{
 					String name=n.getNutrientName().toLowerCase();
 					if(nutrientName.equalsIgnoreCase("Energy")) {
-						return name.contains("energy")|| name.contains("calories");
+						// USDA lists energy in both kcal and kJ; only kcal is calories.
+						boolean isEnergy = name.contains("energy") || name.contains("calories");
+						return isEnergy && (n.getUnitName() == null || "KCAL".equalsIgnoreCase(n.getUnitName()));
 					}
 					return name.equalsIgnoreCase(nutrientName);
-							
-				
 				})
 				.findFirst()
 				.map(FoodNutrient:: getValue)
 				.orElse(0.0);
-	    
 	}
 
 }

@@ -21,7 +21,7 @@ public interface WorkoutSessionRepo extends JpaRepository<WorkoutSession, Long> 
 		                               @Param ("endOfDay") LocalDate endOfDay);
 	
 	Optional<WorkoutSession> findByUserProfile_User_UserEmail(String email);
-	Optional<WorkoutSession> findByUserProfile_User_UserEmailAndLogDate(String userEmail, LocalDate logDate);
+	Optional<WorkoutSession> findFirstByUserProfile_User_UserEmailAndLogDateOrderByIdAsc(String userEmail, LocalDate logDate);
 //	List<WorkoutSession> findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(String userEmail, LocalDate startOfDay, LocalDate endOfDay);
 
 }

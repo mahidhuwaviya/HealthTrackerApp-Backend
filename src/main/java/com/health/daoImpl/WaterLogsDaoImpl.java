@@ -14,9 +14,12 @@ import com.health.pojo.UserProfileData;
 import com.health.pojo.WaterLogs;
 import com.health.repo.UserProfileDataRepo;
 import com.health.repo.WaterLogsRepo;
+import com.health.util.UserClock;
 
 @Service
 public class WaterLogsDaoImpl implements WaterLogsDao {
+
+	static final double MAX_ML_PER_ENTRY = 5000;
 	
 	@Autowired
 	private UserProfileDataRepo userProfileDataRepo;
@@ -32,14 +35,21 @@ public class WaterLogsDaoImpl implements WaterLogsDao {
 		
 		UserProfileData user= userProfileDataRepo.findByUser_UserEmail(email)
 	            .orElseThrow(() -> new RuntimeException("Profile not found"));
+		if (request.getAmount() == null || !(request.getAmount() > 0)) {
+			throw new IllegalArgumentException("Amount must be more than 0");
+		}
 		 double amountInMl = request.getAmount();
 	        if ("oz".equalsIgnoreCase(request.getUnit())) {
-	            amountInMl = request.getAmount() * 29.5735; 
+	            amountInMl = request.getAmount() * 29.5735;
 	        }
-	    
-	 
+	        if (amountInMl > MAX_ML_PER_ENTRY) {
+	        	throw new IllegalArgumentException("A single entry can be at most " + (int) MAX_ML_PER_ENTRY + " ml");
+	        }
+
 	        WaterLogs water = new WaterLogs();
 	        water.setAmountMl(amountInMl);
+	        // The user's day, not the server's (UTC) day.
+	        water.setLogDate(UserClock.dateOrToday(request.getDate()));
 	        water.setUserProfile(user);
 	        wateLogsRepo.save(water);
 	        

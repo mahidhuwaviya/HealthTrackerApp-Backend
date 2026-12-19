@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.health.util.UserClock;
 
 @Entity
 public class WaterLogs {
@@ -29,8 +30,10 @@ public class WaterLogs {
 
     @PrePersist
     protected void onCreate() {
-        this.logDate = LocalDate.now();
-        this.logTime= LocalDateTime.now();
+        if (this.logDate == null) {
+            this.logDate = UserClock.today();
+        }
+        this.logTime= LocalDateTime.now(UserClock.userZone());
     }
     
     
@@ -67,6 +70,10 @@ public class WaterLogs {
 
 	public LocalDate getLogDate() {
 		return logDate;
+	}
+
+	public void setLogDate(LocalDate logDate) {
+		this.logDate = logDate;
 	}
 
 

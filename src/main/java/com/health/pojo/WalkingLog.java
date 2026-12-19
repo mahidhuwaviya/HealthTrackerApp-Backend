@@ -30,6 +30,12 @@ public class WalkingLog {
 
     // Helper method to auto-calculate distance and calories based on steps
     public void updateSteps(Integer newSteps) {
+        if (newSteps == null || newSteps < 0) {
+            throw new IllegalArgumentException("Steps must be zero or more");
+        }
+        if (newSteps > 200_000) {
+            throw new IllegalArgumentException("Steps must be at most 200000 per day");
+        }
         this.steps = newSteps;
         // Average stride length: 0.762 meters
         this.distanceKm = (newSteps * 0.762) / 1000;
@@ -93,6 +99,9 @@ public class WalkingLog {
 		this.caloriesBurned = caloriesBurned;
 	}
 
+	// The field is ignored, but Jackson also sees this getter as a "userProfile" property;
+	// without this it serialised the whole profile, user and password hash.
+	@JsonIgnore
 	public UserProfileData getUserProfile() {
 		return user;
 	}

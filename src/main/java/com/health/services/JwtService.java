@@ -36,7 +36,9 @@ public class JwtService {
 				.add(claims)
 				.subject(UserName)
 				.issuedAt(new Date(System.currentTimeMillis()))
-				.expiration(new Date(System.currentTimeMillis()+ 1000*60*60*24*7))
+				// Same lifetime as the accessToken cookie (1 day): a token copied out of the
+				// browser shouldn't outlive the session by 6 days.
+				.expiration(new Date(System.currentTimeMillis()+ 1000L*60*60*24))
 	            .and()
 	            .signWith(getKey())
 	            .compact();

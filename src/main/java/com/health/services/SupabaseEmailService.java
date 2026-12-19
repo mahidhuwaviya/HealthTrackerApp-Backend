@@ -71,7 +71,9 @@ public class SupabaseEmailService {
             ResponseEntity<String> response = restTemplate.postForEntity(otpUrl, request, String.class);
             System.out.println("Supabase OTP Response: " + response.getStatusCode());
         } catch (Exception e) {
+            // Don't let the API answer "Otp sent" when no email went out.
             System.err.println("Error calling Supabase Auth: " + e.getMessage());
+            throw new RuntimeException("Could not send the verification email. Please try again.");
         }
     }
 //    

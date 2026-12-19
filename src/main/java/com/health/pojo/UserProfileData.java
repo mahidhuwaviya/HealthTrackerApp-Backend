@@ -145,19 +145,12 @@ public class UserProfileData {
     @PrePersist
     @PreUpdate
     public void processHealthData() {
-        // 1. Normalize Weight to KG
-        if ("lbs".equalsIgnoreCase(this.weightUnit) && currentWeightKg != null) {
-            this.currentWeightKg = this.currentWeightKg * 0.453592;
-            this.weightUnit = "kg"; 
-        }
+        // currentWeightKg / targetWeightKg / currentHeightCm are always metric: the
+        // client converts before sending. weightUnit / heightUnit only record how the
+        // user likes to see them. (Converting "lbs" here again shrank weights by 55%
+        // and threw the user's unit choice away.)
 
-        // 2. Normalize Height to CM
-        if ("in".equalsIgnoreCase(this.heightUnit) && currentHeightCm != null) {
-            this.currentHeightCm = this.currentHeightCm * 2.54;
-            this.heightUnit = "cm";
-        }
-
-        // 3. Calculate BMI
+        // Calculate BMI
         if (currentHeightCm != null && currentHeightCm > 0 && currentWeightKg != null) {
             double heightInMeters = currentHeightCm / 100.0;
             this.bmi = currentWeightKg / (heightInMeters * heightInMeters);

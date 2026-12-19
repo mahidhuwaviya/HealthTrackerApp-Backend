@@ -39,7 +39,10 @@ public class WorkoutSession {
 
     @PrePersist
     protected void onCreate() {
-        this.logDate = LocalDate.now();
+        // Keep the requested day; only fall back to the server date if none was set.
+        if (this.logDate == null) {
+            this.logDate = LocalDate.now();
+        }
     }
     
     
@@ -55,6 +58,7 @@ public class WorkoutSession {
 
 	public WorkoutSession(LocalDate startTime, UserProfileData userProfile) {
 		super();
+		this.logDate = startTime;
 		this.userProfile = userProfile;
 	}
 
@@ -64,6 +68,7 @@ public class WorkoutSession {
 	public WorkoutSession(LocalDate startTime, Double totalCaloriesBurned, Double totalHrsWorkoutToday,
 			Double totalMinsWorkoutToday, UserProfileData userProfile, List<ExerciseEntry> exercises) {
 		super();
+		this.logDate = startTime;
 		this.totalCaloriesBurned = totalCaloriesBurned;
 		this.totalHrsWorkoutToday = totalHrsWorkoutToday;
 		this.totalMinsWorkoutToday = totalMinsWorkoutToday;

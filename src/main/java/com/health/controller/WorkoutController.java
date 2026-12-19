@@ -34,6 +34,7 @@ public class WorkoutController {
 		try {
 			return ResponseEntity.ok(exerciseApiServices.searchExercises(name));
 		} catch (Exception e) {
+			if (e instanceof IllegalArgumentException || e instanceof SecurityException) { throw (RuntimeException) e; } // handled by GlobalExceptionHandler (400/403)
 			return ResponseEntity.status(500).body("Error fetching exercises: " + e.getMessage());	
 			}
 	}
@@ -46,6 +47,7 @@ public class WorkoutController {
 			Boolean workoutSession = workoutSessionDaoImpl.addWorkout(principal.getName(),session);
 	        return ResponseEntity.ok(workoutSession);
 		} catch (Exception e) {
+			if (e instanceof IllegalArgumentException || e instanceof SecurityException) { throw (RuntimeException) e; } // handled by GlobalExceptionHandler (400/403)
 			e.printStackTrace();
 		   return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Exception Occured");
 
@@ -57,6 +59,7 @@ public class WorkoutController {
 			workoutSessionDaoImpl.deleteWorkout(principal.getName(),session);
 	        return ResponseEntity.ok("deleted");
 		} catch (Exception e) {
+			if (e instanceof IllegalArgumentException || e instanceof SecurityException) { throw (RuntimeException) e; } // handled by GlobalExceptionHandler (400/403)
 			e.printStackTrace();
 		   return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Exception Occured");
 

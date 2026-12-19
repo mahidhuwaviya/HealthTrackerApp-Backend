@@ -70,7 +70,9 @@ public class DailyMealLogs {
 
 	public DailyMealLogs(LocalDate logDate, UserProfileData userProfile) {
 		super();
-		this.logDate = LocalDate.now();
+		// Use the requested day: the lookup is by this date, so it must match or a
+		// second row for the same day gets created and later lookups fail.
+		this.logDate = logDate != null ? logDate : LocalDate.now();
 		this.userProfile = userProfile;
 	}
 
@@ -126,7 +128,7 @@ public class DailyMealLogs {
 	}
 
 	public void setLogDate(LocalDate logDate) {
-		this.logDate = LocalDate.now();
+		this.logDate = logDate;
 	}
 
 	public UserProfileData getUserProfile() {

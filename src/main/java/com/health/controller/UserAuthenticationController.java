@@ -8,6 +8,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -20,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.UserInfoDaoImpl;
 import com.health.dto.OtpVerificationRequestDTO;
-import com.health.dto.UserInfoRequestDTO;
 import com.health.pojo.UserInfo;
 import com.health.pojo.enums.getOtpType;
 
@@ -91,13 +91,8 @@ public class UserAuthenticationController {
 	@PostMapping("/userRegistration")
 	public ResponseEntity<?> userAccountCreate(@RequestBody  OtpVerificationRequestDTO u,HttpServletResponse response) {
 		try {
-//			System.out.println("i'm here");
-//			if (u.getUserName() == null || u.getUserName().isBlank()) {
-//				String username = u.getUserEmail().split("@")[0];
-//			    u.setUserName(username);
-//		
-			UserInfoRequestDTO us= new UserInfoRequestDTO(u.getEmail(),u.getPassword());
-			String token= userDaoImpl.createUserAccount(us) ;
+			// The emailed code must be checked here: it proves the person owns the address.
+			String token= userDaoImpl.registerVerifiedUser(u.getEmail(), u.getOtp(), u.getPassword());
 			setCookieForLogin(response, token);
 			return ResponseEntity.ok("Registration successful");
 			
@@ -120,7 +115,9 @@ public class UserAuthenticationController {
 			String token= userDaoImpl.checkUserCredentials(u);
 			setCookieForLogin(response, token);
 			return ResponseEntity.ok("Login successful");
-			
+
+		}catch(BadCredentialsException e) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
 		}catch(IllegalArgumentException e) {
 			return ResponseEntity.badRequest().body("Exception occurred:"+e.getMessage());
 			

@@ -52,7 +52,48 @@ class UserInfoDaoImplTest {
 		org.mockito.ArgumentCaptor<CharSequence> raw = org.mockito.ArgumentCaptor.forClass(CharSequence.class);
 		verify(passwordEncoder).encode(raw.capture());
 		org.junit.jupiter.api.Assertions.assertNotEquals("shared-secret", raw.getValue().toString());
-		assertEquals(43, raw.getValue().length());
+		assertEquals(32, raw.getValue().length());
+	}
+
+	// --- Registration ---
+
+	@Test
+	void registrationRequiresValidOtp() {
+		when(userRepo.findByUserEmail("new@x.com")).thenReturn(Optional.empty());
+		when(emailService.verifyEmailOtp("new@x.com", "000000"))
+				.thenThrow(new IllegalArgumentException("Invalid or expired verification code"));
+
+		assertThrows(IllegalArgumentException.class, () -> dao.registerVerifiedUser("new@x.com", "000000", "secret1"));
+		verify(userRepo, never()).save(any());
+	}
+
+	@Test
+	void registrationRejectsMissingOtp() {
+		assertThrows(IllegalArgumentException.class, () -> dao.registerVerifiedUser("new@x.com", null, "secret1"));
+		verify(emailService, never()).verifyEmailOtp(anyString(), anyString());
+	}
+
+	@Test
+	void registrationWithValidOtpCreatesAccountWithUniqueUserName() throws Exception {
+		when(userRepo.findByUserEmail("john@yahoo.com")).thenReturn(Optional.empty());
+		when(emailService.verifyEmailOtp("john@yahoo.com", "123456")).thenReturn(true);
+		when(userRepo.findByUserName("john")).thenReturn(Optional.of(new UserInfo()));
+		when(passwordEncoder.encode("secret1")).thenReturn("hash");
+		when(userRepo.save(any(UserInfo.class))).thenAnswer(inv -> inv.getArgument(0));
+		when(jwtService.generateToken("john@yahoo.com")).thenReturn("token");
+
+		assertEquals("token", dao.registerVerifiedUser("john@yahoo.com", "123456", "secret1"));
+
+		org.mockito.ArgumentCaptor<UserInfo> saved = org.mockito.ArgumentCaptor.forClass(UserInfo.class);
+		verify(userRepo).save(saved.capture());
+		org.junit.jupiter.api.Assertions.assertTrue(saved.getValue().getUserName().startsWith("john-"));
+	}
+
+	@Test
+	void passwordLengthIsChecked() {
+		assertThrows(IllegalArgumentException.class, () -> UserInfoDaoImpl.validatePassword("12345"));
+		assertThrows(IllegalArgumentException.class, () -> UserInfoDaoImpl.validatePassword("x".repeat(41)));
+		UserInfoDaoImpl.validatePassword("123456");
 	}
 
 	@Test

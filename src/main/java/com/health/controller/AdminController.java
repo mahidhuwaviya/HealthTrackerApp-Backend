@@ -52,15 +52,28 @@ public class AdminController {
 			return ResponseEntity.badRequest().body("exception occured"+e.getMessage());
 		}
 	}
+	/** The body is the raw email; tolerate surrounding whitespace or JSON quotes. */
+	private static String cleanEmail(String body) {
+		if (body == null) {
+			throw new IllegalArgumentException("Email is required");
+		}
+		String s = body.trim();
+		if (s.length() >= 2 && s.startsWith("\"") && s.endsWith("\"")) {
+			s = s.substring(1, s.length() - 1).trim();
+		}
+		if (s.isEmpty()) {
+			throw new IllegalArgumentException("Email is required");
+		}
+		return s;
+	}
+
 	@PostMapping("/getUser")
 	public ResponseEntity<?> GetUser(@RequestBody  String email) {
 		try {
-			UserInfo user= infoRepo.findByUserEmail(email)
-					.orElseThrow(()->{
-						throw new IllegalAccessError("no user exists");
-					});
-			user.setUserPasswordHash(null);
-			UserProfileDataDTO userData= userprofiledaoImpl.GetUserProfileData(email);		
+			String cleanEmail = cleanEmail(email);
+			infoRepo.findByUserEmail(cleanEmail)
+					.orElseThrow(() -> new IllegalArgumentException("no user exists"));
+			UserProfileDataDTO userData= userprofiledaoImpl.GetUserProfileData(cleanEmail);
 			return ResponseEntity.ok().body(userData);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -84,17 +97,12 @@ public class AdminController {
 	public ResponseEntity<?> deleteUserCompletely(@RequestBody String email)  {
 	    
 	    try {
-			UserInfo user= infoRepo.findByUserEmail(email)
-					.orElseThrow(()->{
-						throw new IllegalAccessError("no user exists");
-					});
-		    // This triggers:
-		    // 1. Delete all ExerciseEntries & MealEntries
-		    // 2. Delete all WorkoutSessions & DailyMealLogs
-		    // 3. Delete the UserProfileData
-		    // 4. Finally delete the UserInfo
-		    infoRepo.delete(user); 		
-			return ResponseEntity.ok().body(user);
+			UserInfo user= infoRepo.findByUserEmail(cleanEmail(email))
+					.orElseThrow(() -> new IllegalArgumentException("no user exists"));
+		    // Cascades to the profile and all of the user's logs.
+		    infoRepo.delete(user);
+			// Don't echo the entity back: it carries the password hash.
+			return ResponseEntity.ok().body("deleted");
 		} catch (Exception e) {
 			e.printStackTrace();
 			return ResponseEntity.badRequest().body("exception occured "+e.getMessage());
