@@ -31,6 +31,7 @@ public class WaterController {
 
 			
 		} catch (Exception e) {
+			if (e instanceof IllegalArgumentException || e instanceof SecurityException) { throw (RuntimeException) e; } // handled by GlobalExceptionHandler (400/403)
 			e.printStackTrace();
 			
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -48,6 +49,7 @@ public class WaterController {
 
 			
 		} catch (Exception e) {
+			if (e instanceof IllegalArgumentException || e instanceof SecurityException) { throw (RuntimeException) e; } // handled by GlobalExceptionHandler (400/403)
 			e.printStackTrace();
 			
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

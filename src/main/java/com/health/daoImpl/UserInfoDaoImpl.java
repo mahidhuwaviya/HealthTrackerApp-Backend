@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -76,36 +77,79 @@ public class UserInfoDaoImpl implements UserInfoDao {
     @Transactional
 	@Override
 	public String createUserAccount(@RequestBody UserInfoRequestDTO u) throws Exception {
-	
-//	    	System.out.println("user infor is::"+u);
-			String cleanEmail = u.getUserEmail().trim();
-
-	        // 1. Check if email exists (409 Conflict is better than 200)
-	        if (userRepo.findByUserEmail(u.getUserEmail()).isPresent()) {
-	            throw new IllegalArgumentException("UserEmail Already Exists");
-	        }
-	
-	        // 2. Defensive checks (400 Bad Request)
+	        // 1. Defensive checks (400 Bad Request), before touching the values
 	        if (u.getUserEmail() == null || u.getUserEmail().isBlank()) {
 	        	throw new IllegalArgumentException("Email is required");
+	        }
+	        validatePassword(u.getPassword());
+			String cleanEmail = u.getUserEmail().trim();
 
+	        // 2. Check if email exists
+	        if (userRepo.findByUserEmail(cleanEmail).isPresent()) {
+	            throw new IllegalArgumentException("UserEmail Already Exists");
 	        }
-//	        if (u.getUserName() == null || u.userName().isBlank()) {
-//	            throw new IllegalArgumentException( "Username is required");
-//	        }
-	        if (u.getPassword() == null || u.getPassword().isBlank()) {
-	            throw new IllegalArgumentException("Password is required");
-	        }
-	
+
 	        // 3. Success Logic
 	        String hashPass = passwordEncoder.encode(u.getPassword());
-//	        System.out.println(hashPass+u.getPassword());
-	        UserInfo user = new UserInfo(cleanEmail.split("@")[0],cleanEmail,hashPass);
+	        UserInfo user = new UserInfo(uniqueUserName(cleanEmail.split("@")[0]),cleanEmail,hashPass);
 	        UserInfo savedUser = userRepo.save(user);
-	
-	        // 201 Created is the standard for new accounts
-	        return jwtService.generateToken(savedUser.getUserEmail());	
-	    
+
+	        return jwtService.generateToken(savedUser.getUserEmail());
+	}
+
+	/**
+	 * Email/password sign-up: the account is created only after the emailed code proves
+	 * the person owns the address. Without this, anyone could register someone else's
+	 * email and later read the data that person logs after signing in with Google.
+	 */
+	@Transactional
+	public String registerVerifiedUser(String email, String otp, String password) throws Exception {
+		if (email == null || email.isBlank()) {
+			throw new IllegalArgumentException("Email is required");
+		}
+		if (otp == null || otp.isBlank()) {
+			throw new IllegalArgumentException("Verification code is required");
+		}
+		validatePassword(password);
+		String cleanEmail = email.trim();
+		if (userRepo.findByUserEmail(cleanEmail).isPresent()) {
+			throw new IllegalArgumentException("UserEmail Already Exists");
+		}
+		// Throws IllegalArgumentException on a wrong or expired code.
+		if (!emailService.verifyEmailOtp(cleanEmail, otp)) {
+			throw new IllegalArgumentException("Invalid or expired verification code");
+		}
+		return createUserAccount(new UserInfoRequestDTO(cleanEmail, password));
+	}
+
+	static final int MIN_PASSWORD_LENGTH = 6;
+	// BCrypt only reads the first 72 bytes, and the pepper is appended after the password,
+	// so long passwords would silently drop the pepper. Keep room for it.
+	static final int MAX_PASSWORD_LENGTH = 40;
+
+	static void validatePassword(String password) {
+		if (password == null || password.isBlank()) {
+			throw new IllegalArgumentException("Password is required");
+		}
+		if (password.length() < MIN_PASSWORD_LENGTH) {
+			throw new IllegalArgumentException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters");
+		}
+		if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_PASSWORD_LENGTH) {
+			throw new IllegalArgumentException("Password must be at most " + MAX_PASSWORD_LENGTH + " characters");
+		}
+	}
+
+	/** Usernames are unique; john@gmail.com and john@yahoo.com must not collide. */
+	private String uniqueUserName(String base) {
+		String name = (base == null || base.isBlank()) ? "user" : base;
+		if (name.length() > 90) {
+			name = name.substring(0, 90);
+		}
+		String candidate = name;
+		while (userRepo.findByUserName(candidate).isPresent()) {
+			candidate = name + "-" + java.util.UUID.randomUUID().toString().substring(0, 6);
+		}
+		return candidate;
 	}
 
     @Transactional
@@ -148,14 +192,11 @@ public class UserInfoDaoImpl implements UserInfoDao {
                 return jwtService.generateToken(principal.getUsername());
             }
         } catch (AuthenticationException e) {
-            // Catching specific Spring Security exceptions is better for debugging
-        	System.out.println("Detailed Auth Error: " + e.getMessage());
-            e.printStackTrace(); 
-            throw new Exception("Invalid credentials 3: " + e.getMessage());
-//            throw new Exception("Invalid credentials 3");
+            // The controller maps this to 401; never reveal which part was wrong.
+            throw new BadCredentialsException("Invalid email or password");
         }
 
-        throw new Exception("Login Failed");
+        throw new BadCredentialsException("Invalid email or password");
     }
 	
 	@Override // there is a alternate method
@@ -184,9 +225,9 @@ public class UserInfoDaoImpl implements UserInfoDao {
 
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-	/** 32 random bytes, Base64url (43 chars): never stored or shown anywhere. */
+	/** 24 random bytes, Base64url (32 chars, within MAX_PASSWORD_LENGTH): never stored or shown anywhere. */
 	static String randomUnusablePassword() {
-		byte[] bytes = new byte[32];
+		byte[] bytes = new byte[24];
 		SECURE_RANDOM.nextBytes(bytes);
 		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 	}
@@ -288,24 +329,24 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	@Override
 	public Boolean UpdateUserName(String userEmail,String userName) throws Exception {
 		
-		try {
-	        UserInfo user=  userRepo.findByUserEmail(userEmail)
-	        		.orElseThrow(() -> new RuntimeException("User not found for: " + userEmail));
-	        user.setUserName(userName);
-	        userRepo.saveAndFlush(user);
-            return true;
-
-	    } 
-		catch (ExpiredJwtException e) {
-            // This is specifically where the 5-minute timeout is caught
-            throw new RuntimeException("OTP has expired. Please request a new one.");
-            }
-           catch (RuntimeException e) {
-	        // This will catch "OTP has expired", "Invalid OTP", etc
-	    	e.printStackTrace();
-	    	throw new RuntimeException(e.getMessage());
-//	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-	    }
+		String cleanName = userName == null ? "" : userName.trim();
+		if (cleanName.isEmpty()) {
+			throw new IllegalArgumentException("Username cannot be empty");
+		}
+		if (cleanName.length() > 100) {
+			throw new IllegalArgumentException("Username must be at most 100 characters");
+		}
+        UserInfo user=  userRepo.findByUserEmail(userEmail)
+        		.orElseThrow(() -> new IllegalArgumentException("User not found"));
+        if (cleanName.equals(user.getUserName())) {
+        	return true;
+        }
+        if (userRepo.findByUserName(cleanName).isPresent()) {
+        	throw new IllegalArgumentException("That username is already taken");
+        }
+        user.setUserName(cleanName);
+        userRepo.saveAndFlush(user);
+        return true;
 	}
 	@Transactional
 	@Override
@@ -341,12 +382,9 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	@Override
 	public String UpdateUserPassword(OtpVerificationRequestDTO request,String verificationToken) throws Exception {
 		
+		// Check the new password before the code is spent, so a bad password doesn't burn the OTP.
+		validatePassword(request.getPassword());
 		try {
-//	        otpJwtService.validateOtpToken(
-//	        		verificationToken, 
-//	        		   request.getEmail(), 
-//	   	            request.getOtp()
-//	        );
 			Boolean isVerified=emailService.verifyOtptoOld(request.getEmail(),request.getOtp());
 			if (!Boolean.TRUE.equals(isVerified)) {
 				throw new RuntimeException("Invalid OTP code");

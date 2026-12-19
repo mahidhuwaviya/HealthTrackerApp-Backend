@@ -10,8 +10,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
+// One row per user per day (see db/README.md).
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_walking_log_profile_day", columnNames = {"profile_id", "log_date"}))
 public class WalkingLog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,6 +34,12 @@ public class WalkingLog {
 
     // Helper method to auto-calculate distance and calories based on steps
     public void updateSteps(Integer newSteps) {
+        if (newSteps == null || newSteps < 0) {
+            throw new IllegalArgumentException("Steps must be zero or more");
+        }
+        if (newSteps > 200_000) {
+            throw new IllegalArgumentException("Steps must be at most 200000 per day");
+        }
         this.steps = newSteps;
         // Average stride length: 0.762 meters
         this.distanceKm = (newSteps * 0.762) / 1000;
@@ -93,6 +103,9 @@ public class WalkingLog {
 		this.caloriesBurned = caloriesBurned;
 	}
 
+	// The field is ignored, but Jackson also sees this getter as a "userProfile" property;
+	// without this it serialised the whole profile, user and password hash.
+	@JsonIgnore
 	public UserProfileData getUserProfile() {
 		return user;
 	}

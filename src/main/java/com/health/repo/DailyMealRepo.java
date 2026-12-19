@@ -10,7 +10,7 @@ import com.health.pojo.DailyMealLogs;
 
 @Repository
 public interface DailyMealRepo extends JpaRepository<DailyMealLogs, Long> {
-	Optional<DailyMealLogs> findByUserProfile_User_UserEmailAndLogDate(String userEmail, LocalDate logDate);
+	Optional<DailyMealLogs> findFirstByUserProfile_User_UserEmailAndLogDateOrderByDailyLogIdAsc(String userEmail, LocalDate logDate);
 
    
         // Finds all logs between two dates for a specific user

@@ -12,7 +12,7 @@ import com.health.pojo.WalkingLog;
 
 @Repository
 public interface WalkingLogsRepo extends JpaRepository<WalkingLog, Long> {
-	Optional<WalkingLog> findByUserAndLogDate(UserProfileData user, LocalDate date);
+	Optional<WalkingLog> findFirstByUserAndLogDateOrderByIdAsc(UserProfileData user, LocalDate date);
 	Optional<WalkingLog> findByUser_User_UserEmail(String UserEmail);
 	List<WalkingLog> findByUser_User_UserEmailAndLogDateBetweenOrderByLogDateAsc( String email, LocalDate start, LocalDate end);
 }

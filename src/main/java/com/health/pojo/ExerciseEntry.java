@@ -8,11 +8,15 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 
 @Entity
+// Postgres doesn't index foreign keys by itself; session totals look up by this.
+@Table(indexes = @Index(name = "idx_exercise_entry_session", columnList = "session_id"))
 public class ExerciseEntry {
     @Id
     @GeneratedValue

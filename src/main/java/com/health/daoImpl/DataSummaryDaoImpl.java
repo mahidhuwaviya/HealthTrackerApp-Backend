@@ -20,21 +20,18 @@ import com.health.dto.UserProfileDataDTO;
 import com.health.dto.WalkingResponseDTO;
 import com.health.dto.WaterResponseDTO;
 import com.health.dto.WorkoutResponseDTO;
-import com.health.pojo.DailyMealLogs;
 import com.health.pojo.ExerciseEntry;
 import com.health.pojo.MealEntry;
 import com.health.pojo.UserProfileData;
 import com.health.pojo.WalkingLog;
 import com.health.pojo.WaterLogs;
-import com.health.pojo.WorkoutSession;
 import com.health.pojo.enums.HealthDataType;
 import com.health.repo.MealEntryRepo;
-import com.health.repo.DailyMealRepo;
 import com.health.repo.ExerciseEntryRepo;
 import com.health.repo.UserProfileDataRepo;
 import com.health.repo.WalkingLogsRepo;
 import com.health.repo.WaterLogsRepo;
-import com.health.repo.WorkoutSessionRepo;
+import com.health.util.UserClock;
 
 @Service
 public class DataSummaryDaoImpl implements DataSummaryDao {
@@ -49,16 +46,10 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 	private MealEntryRepo MealEntryRepo;
 	
 	@Autowired
-	private DailyMealRepo dailyMealRepo;
-	
-	@Autowired
 	private WaterLogsRepo waterLogsRepo;
 	
 	@Autowired
 	private ExerciseEntryRepo exerciseEntryRepo;
-	
-	@Autowired
-	private WorkoutSessionRepo sessionRepo;
 	
 	@Autowired 
 	private WalkingLogsRepo walkingLogsRepo;
@@ -88,9 +79,9 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 //		    System.out.println("================================================================="+data2);
 //			
             UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
-                .orElseThrow(() -> new RuntimeException("Profile not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Profile not found"));
 
-            LocalDate today = LocalDate.now();
+            LocalDate today = UserClock.today();
             LocalDate end=today;
             UserProfileDataDTO userProfileData = getUserProfileSummary(email);
             MealResponseDTO mealLog= getMealSummary(email,profile,today,end);
@@ -119,13 +110,10 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
             
             return summary;
 
-        }catch (IllegalAccessError e) {
-            DashboardDTO summary = new DashboardDTO();
-        	return summary;       
-        	}
-		catch (Exception e) {
-            throw new IllegalAccessException("Exception occured:"+e.getMessage());
         }
+		catch (IllegalArgumentException e) {
+			throw e; // e.g. no profile yet: a 400 the client can act on
+		}
 	}
 	
 	
@@ -135,14 +123,19 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 			throws Exception {
 		try {
 			 UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
-		                .orElseThrow(() -> new RuntimeException("Profile not found"));
+		                .orElseThrow(() -> new IllegalArgumentException("Profile not found"));
 //             System.out.println("--------------------------"+profile+"fklhgio----------------------------------------profile");
 
-			LocalDate endDate = LocalDate.now();
+			if (req == null || req.getType() == null) {
+				throw new IllegalArgumentException("type is required");
+			}
+			LocalDate today = UserClock.today();
+			LocalDate endDate = today;
 		    LocalDate startDate;
+		    String period = req.getPeriod() == null ? "TODAY" : req.getPeriod().toUpperCase();
 
 		    // 1. Calculate Start Date
-		    switch (req.getPeriod().toUpperCase()) {
+		    switch (period) {
 		        case "WEEKLY":
 		            startDate = endDate.with(DayOfWeek.MONDAY);
 		            break;
@@ -152,6 +145,12 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		        case "CUSTOM":
 		            startDate = req.getCustomStartDate();
 		            endDate = req.getCustomEndDate();
+		            if (startDate == null || endDate == null) {
+		            	throw new IllegalArgumentException("customStartDate and customEndDate are required for CUSTOM");
+		            }
+		            if (endDate.isBefore(startDate)) {
+		            	throw new IllegalArgumentException("customEndDate must not be before customStartDate");
+		            }
 		            break;
 		        case "TODAY":
 		            startDate = endDate;
@@ -160,8 +159,8 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		            startDate = endDate;
 		    }
 		 // 2. Validate 2-month constraint
-		    if (startDate.isBefore(LocalDate.now().minusMonths(2))) {
-		        startDate = LocalDate.now().minusMonths(2);
+		    if (startDate.isBefore(today.minusMonths(2))) {
+		        startDate = today.minusMonths(2);
 		    }
 
 		    ParticularTimeResponseDTO response = new ParticularTimeResponseDTO();
@@ -197,42 +196,45 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 		        response.setWaterData(waterData);
 		    }
 			return response;
-		} catch (Exception e) {
-            throw new IllegalAccessError("Exception occured:"+e.getMessage());
+		} catch (IllegalArgumentException e) {
+			throw e;
 		}
 	}
 
 
 
+	private static <T> double sum(List<T> items, java.util.function.Function<T, ? extends Number> field) {
+		return items.stream()
+				.map(field)
+				.filter(java.util.Objects::nonNull)
+				.mapToDouble(Number::doubleValue)
+				.sum();
+	}
+
+	/** Totals cover the whole range, not just its first day. */
 	@Transactional(readOnly = true)
 	public MealResponseDTO getMealSummary(String email,UserProfileData user,LocalDate startDate, LocalDate endDate) {
-		
-		DailyMealLogs mealLog = dailyMealRepo.findByUserProfile_User_UserEmailAndLogDate(email
-        		, startDate).orElse(new DailyMealLogs());
 		List<MealEntry>mealEntries=MealEntryRepo.findMealsByDateRange(user, startDate,endDate);
-		
-        MealResponseDTO mealResponseDTO= new MealResponseDTO(startDate,
-        		mealLog.getTotalDailyCalories(),
-        		mealLog.getTotalDailyProtein(),
-        		mealLog.getTotalDailyCarbs(),
-        		mealLog.getTotalDailyFats(),
+
+        return new MealResponseDTO(startDate,
+        		sum(mealEntries, MealEntry::getCalories),
+        		sum(mealEntries, MealEntry::getProtein),
+        		sum(mealEntries, MealEntry::getCarbs),
+        		sum(mealEntries, MealEntry::getFats),
         		mealEntries);
-        return mealResponseDTO;
 	}
+
+	/** Totals cover the whole range, not just its first day. */
 	@Transactional(readOnly = true)
 	public WorkoutResponseDTO getWorkoutSummary(String email,UserProfileData user,LocalDate today,LocalDate end)  {
-		
-		WorkoutSession  workoutSession= sessionRepo.findByUserProfile_User_UserEmailAndLogDate(
-				email,today).orElse(new WorkoutSession());
-		
-		
 		List<ExerciseEntry>ExerciseEntries=exerciseEntryRepo.findExercisesInRange(user, today,end);
-        WorkoutResponseDTO workoutResponse= new WorkoutResponseDTO(
-        		workoutSession.getTotalCaloriesBurned(),
-        		workoutSession.getTotalHrsWorkoutToday(),
-        		workoutSession.getTotalMinsWorkoutToday(),
+		double totalMins = sum(ExerciseEntries, ExerciseEntry::getDurationMinutes);
+		// Constructor order is (calories, minutes, hours, exercises).
+        return new WorkoutResponseDTO(
+        		sum(ExerciseEntries, ExerciseEntry::getCaloriesBurned),
+        		totalMins,
+        		totalMins / 60.0,
         		ExerciseEntries);
-        return workoutResponse;
 	}
 	
 
@@ -240,7 +242,7 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 	public WaterResponseDTO getUserWaterSummary(String email,LocalDate today, LocalDate end) {
 		
 		 UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
-	                .orElseThrow(() -> new RuntimeException("Profile not found"));
+	                .orElseThrow(() -> new IllegalArgumentException("Profile not found"));
 
 		List<WaterLogs>WaterLogslist=waterLogsRepo.findByUserProfile_User_UserEmailAndLogDateBetweenOrderByLogDateAsc(email, today,end);
         Double water = waterLogsRepo.getTotalWaterForDay(profile, today,end);
@@ -269,7 +271,7 @@ public class DataSummaryDaoImpl implements DataSummaryDao {
 	public UserProfileDataDTO getUserProfileSummary(String email) {
 		
 		 UserProfileData profile = profileDataRepo.findByUser_UserEmail(email)
-	                .orElseThrow(() -> new RuntimeException("Profile not found"));
+	                .orElseThrow(() -> new IllegalArgumentException("Profile not found"));
 
 		
 		 UserProfileDataDTO dataDTO= new UserProfileDataDTO(

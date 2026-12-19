@@ -30,7 +30,8 @@ public class UserInfo {
 	private String userEmail;
 	
 	@Column(nullable = false,length = 255)
-	@JsonProperty("password")
+	// Read from login requests, never written to a response.
+	@JsonProperty(value = "password", access = JsonProperty.Access.WRITE_ONLY)
 	private String userPasswordHash;
 	
 	@Column(nullable = false, updatable = false)

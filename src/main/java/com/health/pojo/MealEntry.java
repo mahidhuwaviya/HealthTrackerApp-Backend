@@ -8,6 +8,8 @@ import com.health.pojo.enums.MealType;
 
 
 @Entity
+// Postgres doesn't index foreign keys by itself; day totals and deletes look up by this.
+@Table(indexes = @Index(name = "idx_meal_entry_daily_log", columnList = "daily_log_id"))
 public class MealEntry {
 
     @Id

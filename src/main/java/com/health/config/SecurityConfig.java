@@ -1,7 +1,6 @@
 package com.health.config;
 
 import java.util.Arrays;
-import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -73,6 +72,10 @@ public class SecurityConfig {
                 .requestMatchers(
                         "/api/auth/**",
                         "/api/health",
+                        // Spring's error page: without this, any exception thrown by a
+                        // controller is re-dispatched here unauthenticated and comes back
+                        // as 401, which the frontend treats as "session expired".
+                        "/error",
                         "/oauth2/**",
                         "/login/oauth2/**"               
                         )
@@ -154,9 +157,8 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.asList("http://localhost:5000","https://health-tracker-app-frontend.vercel.app")); // No wildcards!
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true); // Required for sessions/cookies
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With", "X-Timezone"));
         
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

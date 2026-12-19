@@ -17,8 +17,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
+// One row per user per day (see db/README.md).
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_workout_session_profile_day", columnNames = {"profile_id", "log_date"}))
 public class WorkoutSession {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,7 +43,10 @@ public class WorkoutSession {
 
     @PrePersist
     protected void onCreate() {
-        this.logDate = LocalDate.now();
+        // Keep the requested day; only fall back to the server date if none was set.
+        if (this.logDate == null) {
+            this.logDate = LocalDate.now();
+        }
     }
     
     
@@ -55,6 +62,7 @@ public class WorkoutSession {
 
 	public WorkoutSession(LocalDate startTime, UserProfileData userProfile) {
 		super();
+		this.logDate = startTime;
 		this.userProfile = userProfile;
 	}
 
@@ -64,6 +72,7 @@ public class WorkoutSession {
 	public WorkoutSession(LocalDate startTime, Double totalCaloriesBurned, Double totalHrsWorkoutToday,
 			Double totalMinsWorkoutToday, UserProfileData userProfile, List<ExerciseEntry> exercises) {
 		super();
+		this.logDate = startTime;
 		this.totalCaloriesBurned = totalCaloriesBurned;
 		this.totalHrsWorkoutToday = totalHrsWorkoutToday;
 		this.totalMinsWorkoutToday = totalMinsWorkoutToday;

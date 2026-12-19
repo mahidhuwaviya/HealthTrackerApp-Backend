@@ -10,9 +10,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 
 @Entity
+// Postgres doesn't index foreign keys by itself.
+@Table(indexes = @Index(name = "idx_weight_entry_profile", columnList = "profile_id"))
 public class WeightEntry {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

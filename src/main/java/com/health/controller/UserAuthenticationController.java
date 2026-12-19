@@ -8,6 +8,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -20,11 +21,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.health.daoImpl.UserInfoDaoImpl;
 import com.health.dto.OtpVerificationRequestDTO;
-import com.health.dto.UserInfoRequestDTO;
 import com.health.pojo.UserInfo;
 import com.health.pojo.enums.getOtpType;
+import com.health.services.OtpRateLimits;
 
 import io.jsonwebtoken.ExpiredJwtException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
@@ -33,6 +35,9 @@ public class UserAuthenticationController {
 	
 	@Autowired
 	private UserInfoDaoImpl userDaoImpl;
+
+	@Autowired
+	private OtpRateLimits otpRateLimits;
 	
 	
 	private void setCookieForLogin(HttpServletResponse response, String token) {
@@ -90,14 +95,10 @@ public class UserAuthenticationController {
 	
 	@PostMapping("/userRegistration")
 	public ResponseEntity<?> userAccountCreate(@RequestBody  OtpVerificationRequestDTO u,HttpServletResponse response) {
+		otpRateLimits.beforeVerifying(u.getEmail()); // outside try: a 429 must not become a 500
 		try {
-//			System.out.println("i'm here");
-//			if (u.getUserName() == null || u.getUserName().isBlank()) {
-//				String username = u.getUserEmail().split("@")[0];
-//			    u.setUserName(username);
-//		
-			UserInfoRequestDTO us= new UserInfoRequestDTO(u.getEmail(),u.getPassword());
-			String token= userDaoImpl.createUserAccount(us) ;
+			// The emailed code must be checked here: it proves the person owns the address.
+			String token= userDaoImpl.registerVerifiedUser(u.getEmail(), u.getOtp(), u.getPassword());
 			setCookieForLogin(response, token);
 			return ResponseEntity.ok("Registration successful");
 			
@@ -120,7 +121,9 @@ public class UserAuthenticationController {
 			String token= userDaoImpl.checkUserCredentials(u);
 			setCookieForLogin(response, token);
 			return ResponseEntity.ok("Login successful");
-			
+
+		}catch(BadCredentialsException e) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
 		}catch(IllegalArgumentException e) {
 			return ResponseEntity.badRequest().body("Exception occurred:"+e.getMessage());
 			
@@ -131,7 +134,12 @@ public class UserAuthenticationController {
 		}
 	}
 	@PostMapping("/getOtp")
-	public ResponseEntity<?> sendOtp(@RequestBody OtpVerificationRequestDTO req,HttpServletResponse response){
+	public ResponseEntity<?> sendOtp(@RequestBody OtpVerificationRequestDTO req,HttpServletRequest request,HttpServletResponse response){
+		if (req.getEmail() == null || req.getEmail().isBlank()) {
+			return ResponseEntity.badRequest().body("Email is required");
+		}
+		// Each call emails a code through Supabase: limit it so nobody can burn the quota.
+		otpRateLimits.beforeSending(req.getEmail(), request);
 		try {
 
 			if(getOtpType.ForgotPassword.equals(req.getVal())) {
@@ -192,6 +200,7 @@ public class UserAuthenticationController {
 //	}
 	@PutMapping("/UpdatePassword")
 	public ResponseEntity<?> UpdateUserPassword(@RequestBody OtpVerificationRequestDTO re, @CookieValue(value  = "OtpVerifyToken", required = false) String verificationToken ,Principal principal,HttpServletResponse response){
+		otpRateLimits.beforeVerifying(re.getEmail());
 		try {
 //		    Boolean token=userDaoImpl.verifyOtpforOldEmail(re,verificationToken);
 //		    String token= userDaoImpl.checkUserCredentials(PasswordUpdatedUser);
@@ -228,6 +237,7 @@ public class UserAuthenticationController {
 		if (principal == null) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Please log in to change your email");
 		}
+		otpRateLimits.beforeVerifying(re.getEmail());
 		try {
 			String newToken = userDaoImpl.UpdateUserEmail(re, null, principal.getName());
 			// The old session token is tied to the old email; issue a fresh one.

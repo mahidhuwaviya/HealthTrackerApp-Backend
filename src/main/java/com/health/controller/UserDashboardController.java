@@ -31,6 +31,7 @@ public class UserDashboardController {
 			DashboardDTO data=dataSummaryDaoImpl.getTodaysSummary(principal.getName());
 			return ResponseEntity.ok(data);
 		} catch (Exception e) {
+			if (e instanceof IllegalArgumentException || e instanceof SecurityException) { throw (RuntimeException) e; } // handled by GlobalExceptionHandler (400/403)
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
 		}
 	}
@@ -42,6 +43,7 @@ public class UserDashboardController {
 			ParticularTimeResponseDTO data=dataSummaryDaoImpl.getParticularTimeSummary(principal.getName(), req);
 			return ResponseEntity.ok(data);
 		} catch (Exception e) {
+			if (e instanceof IllegalArgumentException || e instanceof SecurityException) { throw (RuntimeException) e; } // handled by GlobalExceptionHandler (400/403)
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
 		}
 	}
