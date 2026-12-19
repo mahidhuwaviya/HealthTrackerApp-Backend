@@ -9,6 +9,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.ArrayList;
 
 @Entity
+// One row per user per day (see db/README.md).
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_daily_meal_logs_profile_day", columnNames = {"profile_id", "log_date"}))
 public class DailyMealLogs {
 
     @Id

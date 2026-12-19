@@ -9,6 +9,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.health.services.RateLimiter;
+
 /**
  * Turns exceptions that escape a controller into a proper status code with a short
  * message, instead of a generic 500 (or, before /error was permitted, a 401 that
@@ -32,6 +34,13 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(BadCredentialsException.class)
 	public ResponseEntity<String> badCredentials(BadCredentialsException e) {
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+	}
+
+	@ExceptionHandler(RateLimiter.TooManyRequestsException.class)
+	public ResponseEntity<String> tooManyRequests(RateLimiter.TooManyRequestsException e) {
+		return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+				.header("Retry-After", String.valueOf(e.getRetryAfterSeconds()))
+				.body(e.getMessage());
 	}
 
 	@ExceptionHandler(SecurityException.class)

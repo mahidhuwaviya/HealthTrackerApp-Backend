@@ -10,6 +10,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.health.util.UserClock;
 
 @Entity
+// Every water query filters by user and day.
+@Table(indexes = @Index(name = "idx_water_logs_profile_day", columnList = "profile_id, log_date"))
 public class WaterLogs {
 
     @Id
