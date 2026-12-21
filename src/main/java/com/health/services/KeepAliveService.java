@@ -12,16 +12,16 @@ import org.springframework.web.client.RestTemplate;
 /**
  * Occasional ping of the free-tier Render service and Supabase database.
  *
- * Every 90 minutes (on the scheduler thread, never on a user request thread):
+ * Every KEEPALIVE_INTERVAL_MINUTES, default 120 (on the scheduler thread, never on a user request thread):
  *  1. Calls this service's own public URL, which Render counts as inbound
  *     traffic.
  *  2. Runs "SELECT 1" so the Supabase project registers database activity.
  *
- * 90 minutes is deliberately longer than Render's 15-minute idle limit: the service
+ * The default is deliberately longer than Render's 15-minute idle limit: the service
  * sleeps when nobody uses it, which leaves the shared monthly free hours for other
  * projects. While asleep this timer is stopped too, so it cannot wake the service;
  * the next visitor does (with a slow first load). To keep it always awake, set
- * APP_KEEPALIVE_INTERVAL=PT12M.
+ * KEEPALIVE_INTERVAL_MINUTES=12 (in .env locally, or Environment on Render).
  *
  * Enabled automatically on Render (which sets RENDER=true and
  * RENDER_EXTERNAL_URL); does nothing when run locally. Failures are only
@@ -54,7 +54,7 @@ public class KeepAliveService {
 		log.info("Keep-alive {}", enabled ? "enabled (url: " + (this.baseUrl.isEmpty() ? "none" : this.baseUrl) + ")" : "disabled");
 	}
 
-	@Scheduled(initialDelayString = "PT2M", fixedDelayString = "${app.keepalive.interval:PT90M}")
+	@Scheduled(initialDelayString = "PT2M", fixedDelayString = "PT${KEEPALIVE_INTERVAL_MINUTES:120}M")
 	public void keepAlive() {
 		if (!enabled) {
 			return;
