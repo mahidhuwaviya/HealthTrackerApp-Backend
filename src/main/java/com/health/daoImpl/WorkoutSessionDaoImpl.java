@@ -91,7 +91,7 @@ public class WorkoutSessionDaoImpl implements WorkoutSessionDao {
 	            
 	        }
 	        workoutSession.calculateTotalBurnedAndHrsWorkoutToday();
-	        workoutSessionRepo.save(workoutSession);
+	        workoutSessionRepo.saveAndFlush(workoutSession);
 	        return true;
 
 	        // 3. Save the session (CascadeType.ALL handles the exercises)

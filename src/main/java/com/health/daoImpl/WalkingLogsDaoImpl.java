@@ -41,7 +41,7 @@ public class WalkingLogsDaoImpl implements WalkingLogsDao {
         // Update steps and auto-calculate distance/calories (validates the count)
         walkingLog.updateSteps(requestData.getDisCovered());
 
-        walkingLogsRepo.save(walkingLog);
+        walkingLogsRepo.saveAndFlush(walkingLog);
         return true;
 	}
 
