@@ -1,5 +1,7 @@
 # HealthTrack: Backend
 
+[![CI](https://github.com/mahidhuwaviya/HealthTrackerApp-Backend/actions/workflows/ci.yml/badge.svg)](https://github.com/mahidhuwaviya/HealthTrackerApp-Backend/actions/workflows/ci.yml)
+
 REST API for **HealthTrack**, a personal health tracker where users log meals, workouts, water and steps and see daily and date-range summaries of calories and activity.
 
 - **Live app:** https://health-tracker-app-frontend.vercel.app/
@@ -76,12 +78,13 @@ A full security review of the API led to these fixes:
 - **Access control (IDOR):** account deletion and email change only act on the logged-in user's own account, and deleting a water, meal or workout entry checks that it belongs to that user.
 - **Account takeover:** accounts created through Google sign-in used to share one password, so anyone who knew it could log in as any Google user. Each new Google account now gets its own random password, and existing accounts were migrated.
 - **Verified sign-up:** registration checks the emailed one-time code before it creates the account.
+- **No account lookup through password reset:** asking for a reset code gives the same answer whether or not the email has an account, so the API can't be used to find out who is registered.
 - **Signed OAuth cookie:** the Google sign-in state cookie is signed with HMAC-SHA256, and its contents are only read after the signature checks out.
 - **Rate limiting:** sending codes is limited per email, per client and app-wide, and checking codes is limited per email, returning `429` with `Retry-After`.
 - **No secrets in logs:** removed debug output that printed passwords, tokens and request bodies.
-- **Data integrity:** one row per user per day for meals, workouts and walking, plus database constraints, indexes and row-level security (see [`db/`](db/README.md)).
+- **Data integrity:** one row per user per day for meals, workouts and walking, plus database constraints, indexes and row-level security (see [`db/`](db/README.md)). Two requests that create the same day at once no longer fail: the second one retries and reuses the row. Entries can't be logged for days that haven't happened yet in the user's timezone.
 - **Dependencies:** upgraded to Spring Boot 3.4.5 (Spring Security 6.4.5, CVE-2025-22228).
-- **Tests:** unit tests for the auth fixes, rate limiting, the signed cookie and data handling.
+- **Tests and CI:** unit tests for the auth fixes, rate limiting, the signed cookie and data handling, run by GitHub Actions on every push and pull request, and by the Docker build before every deploy.
 
 ## Run locally
 
@@ -115,7 +118,13 @@ Main variables (see [`example.env`](example.env) for the full list):
 ./mvnw test
 ```
 
-`HealthTrackSpringApplicationTests.contextLoads` starts the whole app, so it needs a reachable database. The other tests run without one.
+The unit tests need no database or API keys. `HealthTrackSpringApplicationTests.contextLoads` starts the whole app, so it only runs when `DB_URL` is set as an environment variable (not just in `.env`):
+
+```bash
+DB_URL=jdbc:postgresql://localhost:5432/healthtracker ./mvnw test
+```
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds the jar and runs the tests on every push to `main` and every pull request.
 
 ### Docker
 
@@ -123,3 +132,5 @@ Main variables (see [`example.env`](example.env) for the full list):
 docker build -t healthtrack-backend .
 docker run -p 8080:8080 --env-file .env healthtrack-backend
 ```
+
+The image build runs the unit tests (`mvn clean package`), so a deploy with failing tests stops at the build step.
