@@ -98,7 +98,7 @@ public class MealsDaoImpl implements MealsDao {
 		dailyMealLogs.setTotalDailyFats(newTotalFats);
 		
 		
-		dailyMealRepo.save(dailyMealLogs);
+		dailyMealRepo.saveAndFlush(dailyMealLogs);
 		return true;
 
 	}

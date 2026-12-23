@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.health.util.DayRowRetry;
 import com.health.daoImpl.MealsDaoImpl;
 import com.health.dto.MealRequestDTO;
 import com.health.pojo.MealEntry;
@@ -44,7 +45,8 @@ public class MealsController {
 	@PostMapping("/logMeal")
 	public ResponseEntity<?> logMeal(@RequestBody MealRequestDTO entryMeal, Principal principal) throws Exception{
 
-		Boolean isUpdateLog= mealsDaoImpl.MealLogging(principal.getName(), entryMeal);
+		Boolean isUpdateLog= DayRowRetry.retryOnceIfDayCreatedConcurrently(
+				() -> mealsDaoImpl.MealLogging(principal.getName(), entryMeal));
 //		System.out.println(updateLog+"last");
 		if(isUpdateLog) {
 			return ResponseEntity.ok("done");

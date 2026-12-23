@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.health.util.DayRowRetry;
 import com.health.daoImpl.WorkoutSessionDaoImpl;
 import com.health.dto.WorkoutRequestDTO;
 import com.health.pojo.ExerciseEntry;
@@ -44,7 +45,8 @@ public class WorkoutController {
     public ResponseEntity<?> logWorkout(@RequestBody WorkoutRequestDTO session,Principal principal) throws Exception {
 
 		try {
-			Boolean workoutSession = workoutSessionDaoImpl.addWorkout(principal.getName(),session);
+			Boolean workoutSession = DayRowRetry.retryOnceIfDayCreatedConcurrently(
+					() -> workoutSessionDaoImpl.addWorkout(principal.getName(),session));
 	        return ResponseEntity.ok(workoutSession);
 		} catch (Exception e) {
 			if (e instanceof IllegalArgumentException || e instanceof SecurityException) { throw (RuntimeException) e; } // handled by GlobalExceptionHandler (400/403)

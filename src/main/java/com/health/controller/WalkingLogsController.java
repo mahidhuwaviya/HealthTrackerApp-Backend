@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.health.util.DayRowRetry;
 import com.health.daoImpl.WalkingLogsDaoImpl;
 import com.health.dto.WalkingEntryRequestDTO;
 
@@ -24,7 +25,8 @@ public class WalkingLogsController {
     @PostMapping("/sync")
     public ResponseEntity<?> syncWalkingData(@RequestBody WalkingEntryRequestDTO steps,Principal principal) {
     	try {
-			Boolean isWaterLogged=walkingLogsDaoImpl.syncSteps(principal.getName(), steps);
+			Boolean isWaterLogged=DayRowRetry.retryOnceIfDayCreatedConcurrently(
+					() -> walkingLogsDaoImpl.syncSteps(principal.getName(), steps));
 			if(isWaterLogged) {
 				return ResponseEntity.ok("logged data");
 			}
