@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # Builds the jar and runs the unit tests. contextLoads is skipped:
+      # it needs a database and only runs when DB_URL is set.
+      - name: Build and test
+        run: mvn -B clean package
