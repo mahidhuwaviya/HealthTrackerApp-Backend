@@ -117,11 +117,17 @@ class UserInfoDaoImplTest {
 	}
 
 	@Test
-	void passwordResetOtpNeedsExistingAccount() {
+	void passwordResetOtpForUnknownEmailSendsNothingButLooksTheSame() throws Exception {
 		when(userRepo.findByUserEmail("nobody@x.com")).thenReturn(Optional.empty());
-		IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-				() -> dao.sendOtpforUpdatePassword(req("nobody@x.com", null)));
-		assertEquals("No account found with this email", e.getMessage());
+		assertEquals("email sent", dao.sendOtpforUpdatePassword(req("nobody@x.com", null)));
+		verify(emailService, never()).sendOtpEmailForForgotPassword(anyString());
+	}
+
+	@Test
+	void passwordResetOtpIsSentForExistingAccount() throws Exception {
+		when(userRepo.findByUserEmail("user@x.com")).thenReturn(Optional.of(new UserInfo()));
+		assertEquals("email sent", dao.sendOtpforUpdatePassword(req("user@x.com", null)));
+		verify(emailService).sendOtpEmailForForgotPassword("user@x.com");
 	}
 
 	// --- UpdateUserEmail ---

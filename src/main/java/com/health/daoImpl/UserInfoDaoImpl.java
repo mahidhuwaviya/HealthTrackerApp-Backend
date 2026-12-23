@@ -234,11 +234,12 @@ public class UserInfoDaoImpl implements UserInfoDao {
 
 	@Override
 	public String sendOtpforUpdatePassword(OtpVerificationRequestDTO req) throws Exception {
-		 if (!userRepo.findByUserEmail(req.getEmail()).isPresent()) {
-	            throw new IllegalArgumentException("No account found with this email");
-	        }
-//		String otpToSend= otpJwtService.generateOtp();
-//		String jwtTokentoSend=otpJwtService.createVerificationToken(req.getEmail(), otpToSend);
+		// Answer the same way whether or not the account exists, so this endpoint
+		// can't be used to check which emails are registered. No email is sent
+		// for an unknown address.
+		if (!userRepo.findByUserEmail(req.getEmail()).isPresent()) {
+			return "email sent";
+		}
 		emailService.sendOtpEmailForForgotPassword(req.getEmail());
 		return "email sent";
 		
@@ -384,7 +385,7 @@ public class UserInfoDaoImpl implements UserInfoDao {
 
 	        
 	        UserInfo user=  userRepo.findByUserEmail(request.getEmail())
-	        		.orElseThrow(() -> new RuntimeException("User not found for: " + request.getEmail()));
+	        		.orElseThrow(() -> new RuntimeException("Invalid OTP code")); // same as a wrong code: don't reveal which emails have accounts
 	        String passTpUpdate= passwordEncoder.encode(request.getPassword());
 	        user.setUserPasswordHash(passTpUpdate);
 	        userRepo.saveAndFlush(user);
