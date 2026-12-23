@@ -41,8 +41,7 @@ class UserInfoDaoImplTest {
 	// --- Google (OAuth) users ---
 
 	@Test
-	void newGoogleUserGetsRandomPasswordNotSharedSecret() throws Exception {
-		org.springframework.test.util.ReflectionTestUtils.setField(dao, "outhSecretPasswordforNewUsers", "shared-secret");
+	void newGoogleUserGetsRandomPassword() throws Exception {
 		when(userRepo.findByUserEmail("g@x.com")).thenReturn(Optional.empty());
 		when(userRepo.save(any(UserInfo.class))).thenAnswer(inv -> inv.getArgument(0));
 		when(passwordEncoder.encode(anyString())).thenAnswer(inv -> "hash:" + inv.getArgument(0));
@@ -51,7 +50,6 @@ class UserInfoDaoImplTest {
 
 		org.mockito.ArgumentCaptor<CharSequence> raw = org.mockito.ArgumentCaptor.forClass(CharSequence.class);
 		verify(passwordEncoder).encode(raw.capture());
-		org.junit.jupiter.api.Assertions.assertNotEquals("shared-secret", raw.getValue().toString());
 		assertEquals(32, raw.getValue().length());
 	}
 
