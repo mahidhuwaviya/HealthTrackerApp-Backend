@@ -49,7 +49,7 @@ public class WaterLogsDaoImpl implements WaterLogsDao {
 	        WaterLogs water = new WaterLogs();
 	        water.setAmountMl(amountInMl);
 	        // The user's day, not the server's (UTC) day.
-	        water.setLogDate(UserClock.dateOrToday(request.getDate()));
+	        water.setLogDate(UserClock.loggableDate(request.getDate()));
 	        water.setUserProfile(user);
 	        wateLogsRepo.save(water);
 	        

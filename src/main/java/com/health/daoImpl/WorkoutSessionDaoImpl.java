@@ -50,7 +50,7 @@ public class WorkoutSessionDaoImpl implements WorkoutSessionDao {
 	@Override
 	@Transactional
 	public Boolean addWorkout(String email, WorkoutRequestDTO sessionRequest) throws Exception {
-		LocalDate startTime= UserClock.dateOrToday(sessionRequest.getDate());
+		LocalDate startTime= UserClock.loggableDate(sessionRequest.getDate());
 
 	        UserProfileData profile = userProfileDataRepo.findByUser_UserEmail(email)
 	            .orElseThrow(() -> new RuntimeException("Profile not found"));
