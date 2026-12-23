@@ -5,7 +5,10 @@
 REST API for **HealthTrack**, a personal health tracker where users log meals, workouts, water and steps and see daily and date-range summaries of calories and activity.
 
 - **Live app:** https://health-tracker-app-frontend.vercel.app/
+- **Demo login:** `testing1@yopmail.com` / `testing1@yopmail.com` (shared demo account with two weeks of sample meals, workouts, water and steps)
 - **Frontend repo:** [HealthTrackerApp-Frontend](https://github.com/mahidhuwaviya/HealthTrackerApp-Frontend)
+
+> The backend runs on Render's free tier and sleeps when idle, so the first request after a quiet period can take up to a minute.
 
 ## Features
 
