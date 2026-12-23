@@ -46,9 +46,6 @@ public class UserInfoDaoImpl implements UserInfoDao {
 	//would be in file
 	@Value("${app.pepper}")
 	private String pepper;
-	
-	@Value("${app.outhSecretPasswordforNewUsers}")
-	private String outhSecretPasswordforNewUsers;
 	    
 
     @Autowired
@@ -207,11 +204,6 @@ public class UserInfoDaoImpl implements UserInfoDao {
 				String token = jwtService.generateToken(userEmail);
 		        return token;
 			}
-//				System.out.println("i ma herer "+ userEmail);
-//				UserInfo newUser= new UserInfo();
-//				newUser.setUserEmail(userEmail);
-//				newUser.setUserName(userEmail.split("@")[0]);
-//				newUser.setUserPasswordHash(outhSecretPasswordforNewUsers);
 				// Google users sign in through Google, so give each one a random password
 				// nobody knows. (They can still set their own via Forgot Password.)
 				UserInfoRequestDTO newUser= new UserInfoRequestDTO(cleanEmail,cleanEmail.split("@")[0],randomUnusablePassword());
