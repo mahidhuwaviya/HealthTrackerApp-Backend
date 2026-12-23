@@ -29,7 +29,7 @@ public class WalkingLogsDaoImpl implements WalkingLogsDao {
         UserProfileData profile = userProfileDataRepo.findByUser_UserEmail(email)
         		.orElseThrow(() -> new IllegalArgumentException("Please complete your profile first"));
         // The client's day (it sends its local date); the server runs in UTC.
-        LocalDate logDate = UserClock.dateOrToday(requestData.getDate());
+        LocalDate logDate = UserClock.loggableDate(requestData.getDate());
 
         // Find that day's walking log or create a new one
         WalkingLog walkingLog = walkingLogsRepo.findFirstByUserAndLogDateOrderByIdAsc(profile, logDate)

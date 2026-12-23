@@ -53,7 +53,7 @@ public class MealsDaoImpl implements MealsDao {
 		if (quantity == null || !(quantity > 0) || quantity > 100) {
 			throw new IllegalArgumentException("Quantity must be more than 0 and at most 100");
 		}
-		LocalDate logDate= UserClock.dateOrToday(request.getDate());
+		LocalDate logDate= UserClock.loggableDate(request.getDate());
 
 		DailyMealLogs dailyMealLogs= dailyMealRepo.findFirstByUserProfile_User_UserEmailAndLogDateOrderByDailyLogIdAsc(userEmail, logDate)
 				.orElseGet(()-> {
